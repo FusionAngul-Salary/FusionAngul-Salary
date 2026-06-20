@@ -1,0 +1,18 @@
+{
+  "type": "module",
+  "name": "fusion-angul-salary",
+  "version": "1.0.0",
+  "description": "Fusion Angul Restaurant — Salary Management System",
+  "private": true,
+  "scripts": {
+    "php": "php -S localhost:8080 server.php",
+    "proxy": "node proxy.js",
+    "dev": "start cmd /k \"php -S localhost:8080 server.php\" && node proxy.js"
+  },
+  "dependencies": {
+    "http-proxy": "^1.18.1"
+  },
+  "devDependencies": {
+    "@prettier/plugin-php": "^0.25.0"
+  }
+}

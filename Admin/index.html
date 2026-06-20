@@ -1,0 +1,3234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Fusion Angul — Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* ── RESET & BASE ─────────────────────────────────────────── */
+:root {
+  --ink: #07080a;
+  --ink2: #0d0f14;
+  --surface: #111318;
+  --surface2: #171b22;
+  --surface3: #1d2229;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --gold: #c8963a;
+  --gold2: #e5ae5a;
+  --gold3: #f4ca7e;
+  --gold-bg: rgba(200,150,58,0.1);
+  --gold-border: rgba(200,150,58,0.22);
+  --red: #c0392b;
+  --red2: #e74c3c;
+  --red-bg: rgba(192,57,43,0.1);
+  --red-border: rgba(192,57,43,0.25);
+  --green: #27ae60;
+  --green2: #2ecc71;
+  --green-bg: rgba(39,174,96,0.1);
+  --green-border: rgba(39,174,96,0.25);
+  --blue: #2980b9;
+  --blue2: #3498db;
+  --blue-bg: rgba(41,128,185,0.1);
+  --blue-border: rgba(41,128,185,0.25);
+  --violet: #8e44ad;
+  --violet2: #9b59b6;
+  --violet-bg: rgba(142,68,173,0.1);
+  --teal: #16a085;
+  --teal2: #1abc9c;
+  --teal-bg: rgba(22,160,133,0.1);
+  --orange: #d35400;
+  --orange2: #e67e22;
+  --orange-bg: rgba(211,84,0,0.1);
+  --tm: rgba(255,255,255,0.45);
+  --td: rgba(255,255,255,0.22);
+  --t3: rgba(255,255,255,0.12);
+  --r: 10px;
+  --r2: 16px;
+  --side: 248px;
+  --font: 'Inter', sans-serif;
+}
+*,::before,::after { margin:0; padding:0; box-sizing:border-box; }
+html { font-size:16px; height:100%; }
+body { font-family:var(--font); min-height:100vh; background:var(--ink); color:#fff; display:flex; overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+
+/* scrollbar */
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.1); border-radius:99px; }
+
+/* ── SIDEBAR ─────────────────────────────────────────────── */
+.sidebar {
+  width:var(--side); flex-shrink:0; position:fixed; top:0; left:0; bottom:0; z-index:100;
+  background:var(--ink2); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; overflow:hidden;
+}
+.sb-head { padding:20px 16px 18px; border-bottom:1px solid var(--border); }
+.sb-live { display:inline-flex; align-items:center; gap:5px; padding:3px 8px;
+  background:var(--red-bg); border:1px solid var(--red-border); border-radius:99px;
+  font-size:.6rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--red2); margin-bottom:12px; }
+.sb-live-dot { width:5px; height:5px; border-radius:50%; background:var(--red2); animation:blink 1.6s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+.sb-brand { display:flex; align-items:center; gap:10px; margin-bottom:2px; }
+.sb-icon { width:36px; height:36px; border-radius:9px; background:linear-gradient(135deg,var(--gold),var(--gold2));
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.sb-icon svg { width:18px; height:18px; fill:var(--ink); }
+.sb-name { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; color:#fff; line-height:1.1; }
+.sb-sub { font-size:.58rem; letter-spacing:.18em; text-transform:uppercase; color:var(--td); margin-top:1px; }
+.sb-conn-status { display:flex; align-items:center; gap:5px; font-size:.62rem; color:var(--td); margin-top:10px; }
+.sb-conn-dot { width:6px; height:6px; border-radius:50%; background:#888; }
+.sb-conn-dot.connected { background:var(--green2); }
+.sb-conn-dot.error { background:var(--red2); }
+
+.nav { flex:1; padding:8px 0; overflow-y:auto; }
+.nav-section { font-size:.56rem; font-weight:600; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--td); padding:10px 16px 4px; }
+.nav-item { display:flex; align-items:center; gap:9px; padding:9px 16px; font-size:.78rem;
+  font-weight:400; color:var(--tm); border-left:2px solid transparent; transition:.18s;
+  background:0; border-right:0; border-top:0; border-bottom:0; font-family:var(--font);
+  width:100%; cursor:pointer; text-align:left; }
+.nav-item svg { width:14px; height:14px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.nav-item:hover { color:#fff; background:rgba(255,255,255,0.03); }
+.nav-item.active { color:var(--gold2); border-left-color:var(--gold); background:var(--gold-bg); }
+.nav-item .n-badge { margin-left:auto; min-width:18px; height:16px; padding:0 5px;
+  background:var(--red-bg); border-radius:99px; font-size:.58rem; font-weight:700;
+  color:var(--red2); display:flex; align-items:center; justify-content:center; }
+.sb-foot { padding:12px 16px; border-top:1px solid var(--border); }
+.sb-user { display:flex; align-items:center; gap:9px; margin-bottom:10px; }
+.sb-av { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--red),var(--gold));
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.85rem; color:var(--ink); flex-shrink:0; }
+.sb-uname { font-size:.78rem; font-weight:600; color:#fff; line-height:1.15; }
+.sb-urole { font-size:.6rem; color:var(--tm); }
+.btn-signout { width:100%; padding:7px 12px; background:var(--red-bg); border:1px solid var(--red-border);
+  border-radius:8px; color:var(--red2); font-size:.72rem; font-weight:600; font-family:var(--font);
+  display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; transition:.18s; }
+.btn-signout:hover { background:rgba(192,57,43,0.18); }
+.btn-signout svg { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+
+/* ── MAIN ─────────────────────────────────────────────────── */
+.main { margin-left:var(--side); flex:1; padding:28px 34px; min-height:100vh; }
+.ph { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
+.ph h1 { font-family:'Playfair Display',serif; font-size:1.55rem; font-weight:700; color:#fff; line-height:1.1; }
+.ph .sub { font-size:.75rem; color:var(--tm); margin-top:3px; font-weight:300; }
+.ph-acts { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+
+/* ── BUTTONS ─────────────────────────────────────────────── */
+.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:8px;
+  font-family:var(--font); font-size:.76rem; font-weight:600; cursor:pointer; transition:.18s;
+  border:1px solid transparent; letter-spacing:.01em; }
+.btn svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+.btn-gold { background:linear-gradient(135deg,var(--gold),var(--gold2)); color:var(--ink); box-shadow:0 2px 12px rgba(200,150,58,0.25); }
+.btn-gold:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(200,150,58,0.35); }
+.btn-red { background:var(--red-bg); color:var(--red2); border-color:var(--red-border); }
+.btn-red:hover { background:rgba(192,57,43,0.18); }
+.btn-green { background:var(--green-bg); color:var(--green2); border-color:var(--green-border); }
+.btn-green:hover { background:rgba(39,174,96,0.18); }
+.btn-blue { background:var(--blue-bg); color:var(--blue2); border-color:var(--blue-border); }
+.btn-blue:hover { background:rgba(41,128,185,0.18); }
+.btn-ghost { background:rgba(255,255,255,0.04); color:var(--tm); border-color:var(--border2); }
+.btn-ghost:hover { background:rgba(255,255,255,0.08); color:#fff; }
+.btn-violet { background:var(--violet-bg); color:var(--violet2); border-color:rgba(142,68,173,0.25); }
+.btn-violet:hover { background:rgba(142,68,173,0.18); }
+.btn-teal { background:var(--teal-bg); color:var(--teal2); border-color:rgba(22,160,133,0.25); }
+.btn-teal:hover { background:rgba(22,160,133,0.18); }
+.btn-orange { background:var(--orange-bg); color:var(--orange2); border-color:rgba(211,84,0,0.25); }
+.btn-orange:hover { background:rgba(211,84,0,0.18); }
+.btn-sm { padding:5px 10px; font-size:.7rem; }
+.btn:disabled { opacity:.4; pointer-events:none; }
+.btn.loading .btn-lbl { display:none; }
+.btn.loading .spin { display:inline-block; }
+.spin { width:12px; height:12px; border:2px solid rgba(0,0,0,0.2); border-top-color:currentColor;
+  border-radius:50%; animation:.5s linear infinite rotate-spin; display:none; }
+.spin-white { border-color:rgba(255,255,255,0.2); border-top-color:#fff; }
+@keyframes rotate-spin { to { transform:rotate(360deg); } }
+
+/* ── CARDS ───────────────────────────────────────────────── */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r2); overflow:hidden; margin-bottom:18px; }
+.card-head { padding:14px 20px 12px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.card-title { font-weight:600; font-size:.9rem; color:#fff; }
+.card-sub { font-size:.66rem; color:var(--tm); margin-top:2px; font-weight:400; }
+.card-acts { display:flex; gap:7px; align-items:center; flex-wrap:wrap; }
+
+/* ── STAT GRID ───────────────────────────────────────────── */
+.sg { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:22px; }
+.sc { padding:16px; background:var(--surface); border:1px solid var(--border); border-radius:var(--r); position:relative; transition:.18s; }
+.sc:hover { border-color:var(--border2); }
+.sc-gold { background:var(--gold-bg); border-color:var(--gold-border); }
+.sc-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:8px; }
+.sc-icon { width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center; }
+.sc-icon svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+.sc-lbl { font-size:.57rem; font-weight:600; letter-spacing:.15em; text-transform:uppercase; color:var(--td); margin-bottom:5px; }
+.sc-val { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; color:#fff; line-height:1; }
+.sc-val .cur { font-size:.9rem; vertical-align:super; color:var(--tm); margin-right:1px; }
+.sc-val.grn { color:var(--green2); }
+.sc-val.gld { color:var(--gold2); }
+.sc-val.red { color:var(--red2); }
+.sc-sub { font-size:.63rem; color:var(--td); margin-top:4px; }
+.sc-badge { display:inline-flex; align-items:center; gap:3px; font-size:.6rem; margin-top:4px; }
+.sc-badge.up { color:var(--green2); }
+.sc-badge.dn { color:var(--red2); }
+
+/* ── TABLE ───────────────────────────────────────────────── */
+.tbl-wrap { overflow-x:auto; }
+table.t { width:100%; border-collapse:collapse; }
+table.t th { padding:9px 18px; text-align:left; font-size:.58rem; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--td); font-weight:600; background:rgba(255,255,255,0.02);
+  border-bottom:1px solid var(--border); white-space:nowrap; }
+table.t td { padding:11px 18px; font-size:.78rem; color:rgba(255,255,255,0.7);
+  border-bottom:1px solid rgba(255,255,255,0.03); transition:background .12s; white-space:nowrap; }
+table.t tr:last-child td { border-bottom:0; }
+table.t tbody tr:hover td { background:rgba(255,255,255,0.02); }
+table.t td.mono { font-family:'DM Mono',monospace; font-size:.72rem; }
+table.t td.bold { font-weight:600; color:#fff; }
+
+/* ── BADGES ──────────────────────────────────────────────── */
+.badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:99px; font-size:.63rem; font-weight:600; }
+.badge.paid { background:var(--green-bg); color:var(--green2); border:1px solid var(--green-border); }
+.badge.pending { background:rgba(230,126,34,0.1); color:#e67e22; border:1px solid rgba(230,126,34,0.2); }
+.badge.active { background:var(--green-bg); color:var(--green2); border:1px solid var(--green-border); }
+.badge.inactive { background:rgba(127,140,141,0.1); color:#95a5a6; border:1px solid rgba(127,140,141,0.2); }
+.badge.archived { background:rgba(127,140,141,0.1); color:#bdc3c7; border:1px solid rgba(127,140,141,0.2); }
+.badge.new { background:var(--gold-bg); color:var(--gold2); border:1px solid var(--gold-border); }
+.badge.hold { background:var(--red-bg); color:var(--red2); border:1px solid var(--red-border); }
+.badge.approved { background:var(--green-bg); color:var(--green2); border:1px solid var(--green-border); }
+.badge.rejected { background:var(--red-bg); color:var(--red2); border:1px solid var(--red-border); }
+
+/* ── FORMS ───────────────────────────────────────────────── */
+.inp { background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:#fff;
+  font-family:var(--font); font-size:.8rem; padding:9px 12px; outline:0; transition:.18s; width:100%; }
+.inp:focus { border-color:var(--gold-border); background:rgba(200,150,58,0.04); box-shadow:0 0 0 3px rgba(200,150,58,0.06); }
+.inp::placeholder { color:rgba(255,255,255,0.18); }
+.inp.err { border-color:var(--red-border); }
+.inp-sm { padding:6px 9px; font-size:.74rem; }
+.sel { background:var(--surface2); border:1px solid var(--border); border-radius:7px;
+  color:rgba(255,255,255,0.65); font-family:var(--font); font-size:.74rem; padding:6px 9px; outline:0; cursor:pointer; }
+.sel option { background:#1a1f28; color:#fff; }
+.lbl { font-size:.6rem; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--td); display:block; margin-bottom:5px; }
+.field { margin-bottom:12px; }
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+.grid-4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:12px; }
+
+/* ── INFO BOXES ──────────────────────────────────────────── */
+.info-box { padding:11px 14px; border-radius:9px; font-size:.75rem; line-height:1.6;
+  display:flex; gap:9px; align-items:flex-start; margin-bottom:14px; }
+.info-box svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; flex-shrink:0; margin-top:2px; }
+.info-box.gold { background:var(--gold-bg); border:1px solid var(--gold-border); color:rgba(244,202,126,0.85); }
+.info-box.blue { background:var(--blue-bg); border:1px solid var(--blue-border); color:rgba(100,181,246,0.85); }
+.info-box.red { background:var(--red-bg); border:1px solid var(--red-border); color:rgba(231,76,60,0.85); }
+.info-box.green { background:var(--green-bg); border:1px solid var(--green-border); color:rgba(46,204,113,0.85); }
+.hdiv { height:1px; background:var(--border); margin:16px 0; }
+
+/* ── PAGE SYSTEM ─────────────────────────────────────────── */
+.pg { display:none; }
+.pg.active { display:block; animation:.3s cubic-bezier(.16,1,.3,1) pageIn; }
+@keyframes pageIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── MODALS ──────────────────────────────────────────────── */
+.mbg { display:none; position:fixed; inset:0; z-index:500; background:rgba(0,0,0,0.75);
+  backdrop-filter:blur(5px); align-items:center; justify-content:center; padding:16px; }
+.mbg.open { display:flex; animation:.2s ease fadeIn; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.modal { background:var(--ink2); border:1px solid var(--border); border-radius:var(--r2);
+  width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 24px 64px rgba(0,0,0,0.6);
+  animation:.3s cubic-bezier(.16,1,.3,1) slideUp; }
+@keyframes slideUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+.mi { padding:24px; }
+.mh { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+.mh h2 { font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:700; color:#fff; }
+.mc { width:28px; height:28px; border-radius:7px; background:rgba(255,255,255,0.05);
+  border:1px solid var(--border); color:var(--tm); font-size:1.1rem; display:flex;
+  align-items:center; justify-content:center; cursor:pointer; transition:.18s; font-family:monospace; }
+.mc:hover { background:rgba(255,255,255,0.1); color:#fff; }
+
+/* ── TOAST ───────────────────────────────────────────────── */
+.toast { position:fixed; bottom:20px; right:20px; z-index:1000; padding:10px 16px;
+  border-radius:9px; font-size:.78rem; font-weight:500; color:#fff;
+  display:flex; align-items:center; gap:8px; box-shadow:0 6px 24px rgba(0,0,0,0.35);
+  transform:translateY(12px); opacity:0; transition:.32s cubic-bezier(.16,1,.3,1); pointer-events:none; }
+.toast.show { transform:translateY(0); opacity:1; }
+.toast.ok { background:rgba(35,90,60,0.95); border:1px solid rgba(46,204,113,0.2); }
+.toast.err { background:rgba(110,25,25,0.95); border:1px solid rgba(231,76,60,0.2); }
+.toast.info { background:rgba(18,85,150,0.95); border:1px solid rgba(52,152,219,0.2); }
+.toast svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; flex-shrink:0; }
+
+/* ── CONFIRM DIALOG ──────────────────────────────────────── */
+.confirm-overlay { display:none; position:fixed; inset:0; z-index:600;
+  background:rgba(0,0,0,0.8); backdrop-filter:blur(6px); align-items:center; justify-content:center; }
+.confirm-overlay.open { display:flex; }
+.confirm-box { background:var(--ink2); border:1px solid var(--border); border-radius:var(--r2);
+  padding:24px; max-width:340px; width:100%; text-align:center; animation:.28s cubic-bezier(.16,1,.3,1) slideUp; }
+.confirm-icon { width:48px; height:48px; border-radius:50%; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; }
+.confirm-icon svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+.confirm-title { font-family:'Playfair Display',serif; font-size:1.05rem; color:#fff; margin-bottom:6px; }
+.confirm-msg { font-size:.76rem; color:var(--tm); line-height:1.6; margin-bottom:20px; }
+.confirm-acts { display:flex; gap:8px; }
+
+/* ── ACTION GRID ─────────────────────────────────────────── */
+.action-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:22px; }
+.action-tile { background:var(--surface); border:1px solid var(--border); border-radius:var(--r);
+  padding:16px 14px; text-align:center; cursor:pointer; transition:.2s;
+  display:flex; flex-direction:column; align-items:center; gap:9px; }
+.action-tile:hover { border-color:var(--border2); background:var(--surface2); transform:translateY(-2px); }
+.at-icon { width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; }
+.at-icon svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+.at-label { font-size:.74rem; font-weight:600; color:rgba(255,255,255,0.8); line-height:1.3; }
+.at-sub { font-size:.62rem; color:var(--td); margin-top:-4px; }
+
+/* ── SALARY SLIP ─────────────────────────────────────────── */
+.slip-card { background:#fff; color:#1a1a1a; border-radius:10px; padding:20px; font-family:var(--font); }
+.sp-head { text-align:center; padding-bottom:12px; border-bottom:2px solid #c0392b; margin-bottom:14px; }
+.sp-logo { font-family:'Playfair Display',serif; font-size:1.25rem; font-weight:700; color:#c0392b; }
+.sp-logo-sub { font-size:.6rem; letter-spacing:.14em; text-transform:uppercase; color:#888; margin-top:2px; }
+.sp-month { font-size:.7rem; font-weight:600; color:#555; margin-top:3px; }
+.sp-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px 14px; margin-bottom:14px; }
+.sp-kv label { font-size:.56rem; letter-spacing:.1em; text-transform:uppercase; color:#999; font-weight:600; }
+.sp-kv span { display:block; font-size:.74rem; font-weight:600; color:#1a1a1a; margin-top:1px; }
+.sp-table { width:100%; border-collapse:collapse; font-size:.72rem; margin-bottom:10px; }
+.sp-table th { background:#f5f5f5; padding:5px 7px; text-align:left; font-size:.56rem; letter-spacing:.1em; text-transform:uppercase; color:#888; border:1px solid #eee; }
+.sp-table td { padding:5px 7px; border:1px solid #eee; color:#333; }
+.sp-table td.amt { text-align:right; font-family:'DM Mono',monospace; font-weight:600; }
+.sp-table td.earn { color:#1a6b3a; }
+.sp-table td.dedt { color:#b71c1c; }
+.sp-table tr:nth-child(even) td { background:#fafafa; }
+.sp-table tr.tr { font-weight:700; background:#f0f0f0; }
+.sp-pf { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; padding:9px; background:#f8f4ee; border-radius:7px; border-left:3px solid #c0392b; }
+.sp-pf-s label { font-size:.55rem; letter-spacing:.1em; text-transform:uppercase; color:#888; font-weight:600; display:block; margin-bottom:4px; }
+.sp-pf-r { display:flex; justify-content:space-between; font-size:.7rem; color:#444; padding:2px 0; }
+.sp-pf-r.t { font-weight:700; color:#1a1a1a; border-top:1px solid #ddd; margin-top:3px; padding-top:3px; }
+.sp-net { background:linear-gradient(135deg,#c0392b,#e74c3c); color:#fff; padding:11px 13px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; }
+.sp-net-l div:first-child { font-size:.6rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; opacity:.85; }
+.sp-net-l div:last-child { font-size:.66rem; opacity:.65; margin-top:1px; }
+.sp-net-r { font-family:'Playfair Display',serif; font-size:1.35rem; font-weight:700; }
+.sp-footer { text-align:center; font-size:.57rem; color:#bbb; margin-top:9px; padding-top:8px; border-top:1px solid #eee; line-height:1.7; }
+
+/* ── SALARY CALC BOX ─────────────────────────────────────── */
+.section-head { padding:10px 14px; background:var(--gold-bg); border:1px solid var(--gold-border);
+  border-radius:9px; margin-bottom:14px; font-size:.7rem; color:var(--gold2); display:flex; align-items:center; gap:7px; }
+.section-head svg { width:13px; height:13px; fill:none; stroke:var(--gold2); stroke-width:2; stroke-linecap:round; }
+.calc-box { background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:9px; padding:13px 15px; margin-top:12px; }
+.calc-row { display:flex; align-items:center; justify-content:space-between; padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:.78rem; }
+.calc-row:last-child { border-bottom:0; font-weight:700; font-size:.88rem; }
+.calc-row .cr-label { color:rgba(255,255,255,0.6); }
+.calc-row .cr-val { font-family:'DM Mono',monospace; font-size:.74rem; }
+.cr-val.grn { color:var(--green2); }
+.cr-val.red { color:var(--red2); }
+
+/* ── APPROVAL CARDS ──────────────────────────────────────── */
+.approval-card { background:rgba(230,126,34,0.04); border:1px solid rgba(230,126,34,0.14);
+  border-radius:var(--r); padding:14px 18px; display:flex; align-items:center;
+  justify-content:space-between; gap:12px; margin-bottom:9px; transition:.18s; }
+.approval-card:hover { background:rgba(230,126,34,0.07); }
+.approval-name { font-size:.86rem; font-weight:600; color:#fff; margin-bottom:3px; }
+.approval-meta { font-size:.68rem; color:var(--tm); display:flex; gap:8px; flex-wrap:wrap; }
+
+/* ── CHART BARS ──────────────────────────────────────────── */
+.chart-bar-wrap { padding:14px 18px; }
+.chart-bar-row { display:flex; align-items:center; gap:9px; margin-bottom:9px; }
+.chart-bar-label { font-size:.7rem; color:var(--tm); width:110px; flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.chart-bar-track { flex:1; height:7px; background:rgba(255,255,255,0.04); border-radius:99px; overflow:hidden; }
+.chart-bar-fill { height:100%; border-radius:99px; transition:width .9s cubic-bezier(.16,1,.3,1); }
+.chart-bar-val { font-family:'DM Mono',monospace; font-size:.66rem; color:var(--tm); width:68px; text-align:right; flex-shrink:0; }
+
+/* ── ARCHIVE SECTION ─────────────────────────────────────── */
+.archive-header { display:flex; align-items:center; gap:12px; padding:16px 20px;
+  background:rgba(127,140,141,0.06); border:1px solid rgba(127,140,141,0.15);
+  border-radius:var(--r2); margin-bottom:18px; }
+.archive-header-icon { width:42px; height:42px; border-radius:11px; background:rgba(127,140,141,0.15);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.archive-header-icon svg { width:20px; height:20px; fill:none; stroke:#95a5a6; stroke-width:1.8; stroke-linecap:round; }
+.archive-header-title { font-family:'Playfair Display',serif; font-size:1.1rem; color:#bdc3c7; font-weight:700; }
+.archive-header-sub { font-size:.7rem; color:#7f8c8d; margin-top:2px; }
+
+/* ── NOTIFICATION BELL ───────────────────────────────────── */
+.notif-wrap { position:relative; }
+.notif-btn { width:34px; height:34px; border-radius:8px; background:var(--surface2);
+  border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:.18s; }
+.notif-btn:hover { background:var(--surface3); }
+.notif-btn svg { width:16px; height:16px; fill:none; stroke:var(--tm); stroke-width:1.8; stroke-linecap:round; }
+.notif-dot { position:absolute; top:5px; right:5px; width:7px; height:7px; border-radius:50%;
+  background:var(--red2); border:1.5px solid var(--ink); }
+.notif-panel { position:absolute; top:42px; right:0; width:280px; background:var(--ink2);
+  border:1px solid var(--border); border-radius:var(--r2); box-shadow:0 12px 36px rgba(0,0,0,0.4);
+  z-index:200; display:none; overflow:hidden; }
+.notif-panel.open { display:block; animation:.2s ease fadeIn; }
+.notif-head { padding:12px 16px; border-bottom:1px solid var(--border); font-size:.78rem; font-weight:600; color:#fff; }
+.notif-item { padding:10px 16px; border-bottom:1px solid rgba(255,255,255,0.04); transition:background .15s; }
+.notif-item:hover { background:rgba(255,255,255,0.03); }
+.notif-item:last-child { border-bottom:0; }
+.notif-title { font-size:.76rem; color:#fff; font-weight:500; margin-bottom:2px; }
+.notif-time { font-size:.62rem; color:var(--td); }
+.notif-empty { padding:24px 16px; text-align:center; font-size:.76rem; color:var(--td); }
+
+/* ── TOP BAR (REALTIME) ──────────────────────────────────── */
+.topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px;
+  padding:10px 16px; background:var(--surface); border:1px solid var(--border); border-radius:var(--r); }
+.topbar-left { display:flex; align-items:center; gap:12px; font-size:.74rem; color:var(--tm); }
+.topbar-right { display:flex; align-items:center; gap:8px; }
+.live-clock { font-family:'DM Mono',monospace; font-size:.78rem; color:var(--gold2); }
+.db-status { display:flex; align-items:center; gap:5px; font-size:.7rem; color:var(--tm); }
+.db-dot { width:6px; height:6px; border-radius:50%; }
+
+/* ── PAYSLIP HISTORY ─────────────────────────────────────── */
+.slip-hist-item { display:flex; align-items:center; justify-content:space-between; padding:8px 0;
+  border-bottom:1px solid var(--border); font-size:.76rem; }
+.slip-hist-item:last-child { border-bottom:0; }
+
+/* ── TABS ────────────────────────────────────────────────── */
+.tabs { display:flex; gap:3px; background:rgba(255,255,255,0.025); border:1px solid var(--border);
+  border-radius:var(--r2); padding:3px; margin-bottom:20px; }
+.tab-btn { flex:1; padding:8px 10px; font-family:var(--font); font-size:.74rem; font-weight:500;
+  border:0; border-radius:12px; background:0; color:var(--tm); cursor:pointer; transition:.22s; white-space:nowrap; }
+.tab-btn.active { background:linear-gradient(135deg,var(--gold),var(--gold2)); color:var(--ink); font-weight:700; }
+.tab-pane { display:none; }
+.tab-pane.active { display:block; animation:.28s ease fadeIn; }
+
+/* ── LEAVE MANAGEMENT ────────────────────────────────────── */
+.leave-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:14px 16px; margin-bottom:9px; display:flex; align-items:center; justify-content:space-between; gap:12px; transition:.18s; }
+.leave-card:hover { border-color:var(--border2); }
+.leave-card-info { flex:1; }
+.leave-card-title { font-size:.84rem; font-weight:600; color:#fff; margin-bottom:3px; }
+.leave-card-meta { font-size:.68rem; color:var(--tm); display:flex; gap:8px; flex-wrap:wrap; }
+.leave-card-type { display:inline-flex; align-items:center; padding:2px 8px; border-radius:99px; font-size:.62rem; font-weight:600; }
+.leave-type-sick { background:rgba(231,76,60,0.1); color:var(--red2); border:1px solid var(--red-border); }
+.leave-type-casual { background:var(--blue-bg); color:var(--blue2); border:1px solid var(--blue-border); }
+.leave-type-earned { background:var(--green-bg); color:var(--green2); border:1px solid var(--green-border); }
+.leave-type-unpaid { background:var(--orange-bg); color:var(--orange2); border:1px solid rgba(211,84,0,0.25); }
+
+/* ── PERFORMANCE ─────────────────────────────────────────── */
+.perf-bar { display:grid; grid-template-columns:140px 1fr 50px; align-items:center; gap:10px; margin-bottom:10px; }
+.perf-name { font-size:.75rem; color:var(--tm); }
+.perf-track { height:8px; background:rgba(255,255,255,0.05); border-radius:99px; overflow:hidden; }
+.perf-fill { height:100%; border-radius:99px; transition:width .8s cubic-bezier(.16,1,.3,1); }
+.perf-score { font-family:'DM Mono',monospace; font-size:.7rem; color:var(--tm); text-align:right; }
+
+/* ── BANK DETAIL TABLE ───────────────────────────────────── */
+.bank-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+.bank-tile { background:var(--surface2); border:1px solid var(--border); border-radius:var(--r); padding:12px 14px; }
+.bank-tile-lbl { font-size:.58rem; letter-spacing:.12em; text-transform:uppercase; color:var(--td); margin-bottom:4px; }
+.bank-tile-val { font-size:.8rem; font-weight:600; color:#fff; }
+
+/* ── ATTENDANCE CALENDAR ─────────────────────────────────── */
+.att-cal { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; padding:14px; }
+.att-cal-hdr { font-size:.58rem; text-align:center; color:var(--td); font-weight:600; padding:3px 0; letter-spacing:.1em; text-transform:uppercase; }
+.att-day { padding:6px 3px; text-align:center; border-radius:5px; font-size:.7rem; cursor:pointer; transition:.15s; border:1px solid transparent; }
+.att-day:hover { background:rgba(255,255,255,0.06); }
+.att-day.present { background:var(--green-bg); color:var(--green2); border-color:var(--green-border); }
+.att-day.absent { background:var(--red-bg); color:var(--red2); border-color:var(--red-border); }
+.att-day.half { background:rgba(230,126,34,0.1); color:#e67e22; border-color:rgba(230,126,34,0.2); }
+.att-day.holiday { background:var(--gold-bg); color:var(--gold2); border-color:var(--gold-border); }
+.att-day.today { outline:2px solid var(--gold); outline-offset:1px; }
+.att-day.other-month { opacity:.25; }
+
+/* ── RESPONSIVE ──────────────────────────────────────────── */
+@media(max-width:1200px) { .sg{grid-template-columns:repeat(3,1fr)} .action-grid{grid-template-columns:1fr 1fr} }
+@media(max-width:900px) { .sg{grid-template-columns:1fr 1fr} .grid-2,.grid-3,.grid-4{grid-template-columns:1fr} }
+@media(max-width:768px) { .sidebar{transform:translateX(-100%)} .main{margin-left:0;padding:16px 12px} }
+</style>
+</head>
+<body>
+
+<!-- ────────────────────────────── SIDEBAR ────────────────────────────── -->
+<aside class="sidebar">
+  <div class="sb-head">
+    <div class="sb-live"><div class="sb-live-dot"></div>Live Admin</div>
+    <div class="sb-brand">
+      <div class="sb-icon"><svg viewBox="0 0 22 22"><path d="M11 2C11 2 5 7 5 12c0 3.3 2.7 6 6 6s6-2.7 6-6c0-5-6-10-6-10z"/></svg></div>
+      <div>
+        <div class="sb-name" id="sidebarRestName">Fusion Angul</div>
+        <div class="sb-sub">Admin Panel</div>
+      </div>
+    </div>
+    <div class="sb-conn-status">
+      <div class="sb-conn-dot" id="sidebarDbDot"></div>
+      <span id="sidebarDbText">Checking DB…</span>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Dashboard</div>
+    <button class="nav-item active" onclick="showPage('overview',this)">
+      <svg viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>Overview
+    </button>
+    <div class="nav-section">Payroll</div>
+    <button class="nav-item" onclick="showPage('salary',this)">
+      <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 1"/></svg>Assign Salary
+    </button>
+    <button class="nav-item" onclick="showPage('history',this)">
+      <svg viewBox="0 0 16 16"><path d="M2 2h9l3 3v9a1 1 0 01-1 1H2a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M5 7h6M5 10h4"/></svg>Salary Records
+    </button>
+    <div class="nav-section">Staff</div>
+    <button class="nav-item" onclick="showPage('staff',this)">
+      <svg viewBox="0 0 16 16"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm5 7H3a5 5 0 0 1 10 0z"/></svg>Staff Members
+      <span class="n-badge" id="navStaffCount">0</span>
+    </button>
+    <button class="nav-item" onclick="showPage('attendance',this)">
+      <svg viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="12" rx="2"/><path d="M11 1v4M5 1v4M1 7h14"/></svg>Attendance
+    </button>
+    <button class="nav-item" onclick="showPage('leave',this)">
+      <svg viewBox="0 0 16 16"><path d="M8 1l2 5h5l-4 3 1.5 5L8 11l-4.5 3L5 9 1 6h5z"/></svg>Leave Requests
+      <span class="n-badge" id="navLeaveCount">0</span>
+    </button>
+    <button class="nav-item" onclick="showPage('approvals',this)">
+      <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M8 5v3l2 2"/></svg>Pending Approvals
+      <span class="n-badge" id="navApprCount">0</span>
+    </button>
+    <div class="nav-section">Operations</div>
+    <button class="nav-item" onclick="showPage('loans',this)">
+      <svg viewBox="0 0 16 16"><path d="M1 8h14M8 2v12M4 5h8M4 11h8"/></svg>Loans & Advances
+    </button>
+    <button class="nav-item" onclick="showPage('documents',this)">
+      <svg viewBox="0 0 16 16"><path d="M2 2h9l3 3v9H2z"/><path d="M11 2v4h3M5 7h6M5 10h4"/></svg>Documents
+    </button>
+    <button class="nav-item" onclick="showPage('performance',this)">
+      <svg viewBox="0 0 16 16"><path d="M1 12l4-4 3 3 4-5 3 3"/></svg>Performance
+    </button>
+    <div class="nav-section">Reports</div>
+    <button class="nav-item" onclick="showPage('reports',this)">
+      <svg viewBox="0 0 16 16"><path d="M1 12l4-4 3 3 4-5 3 3"/><rect x="1" y="1" width="14" height="14" rx="2"/></svg>Analytics
+    </button>
+    <button class="nav-item" onclick="showPage('archive',this)">
+      <svg viewBox="0 0 16 16"><path d="M1 4h14v2H1zM3 6v8h10V6"/><path d="M6 9h4"/></svg>Archive
+    </button>
+    <div class="nav-section">System</div>
+    <button class="nav-item" onclick="showPage('settings',this)">
+      <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M3.2 12.8l1.4-1.4M11.4 4.6l1.4-1.4"/></svg>Settings
+    </button>
+  </nav>
+  <div class="sb-foot">
+    <div class="sb-user">
+      <div class="sb-av" id="adminAv">A</div>
+      <div>
+        <div class="sb-uname" id="adminName">Admin</div>
+        <div class="sb-urole">Super Admin</div>
+      </div>
+    </div>
+    <button class="btn-signout" onclick="confirmSignOut()">
+      <svg viewBox="0 0 16 16"><path d="M11 10l3-2-3-2M14 8H6M8 4H3a1 1 0 00-1 1v6a1 1 0 001 1h5"/></svg>Sign Out
+    </button>
+  </div>
+</aside>
+
+<!-- ─────────────────────────────── MAIN ───────────────────────────────── -->
+<main class="main">
+
+<!-- TOP BAR -->
+<div class="topbar" id="topBar">
+  <div class="topbar-left">
+    <div class="db-status">
+      <div class="db-dot" id="dbDot" style="background:#888"></div>
+      <span id="dbStatusText">Connecting to MySQL…</span>
+    </div>
+    <span style="color:var(--t3)">|</span>
+    <span id="topDate"></span>
+  </div>
+  <div class="topbar-right">
+    <div class="live-clock" id="liveClock"></div>
+    <div class="notif-wrap">
+      <div class="notif-btn" onclick="toggleNotif()">
+        <svg viewBox="0 0 16 16"><path d="M8 1a5 5 0 015 5v3l1.5 2H1.5L3 9V6a5 5 0 015-5zm-1 12h2a1 1 0 01-2 0z"/></svg>
+        <div class="notif-dot" id="notifDot" style="display:none"></div>
+      </div>
+      <div class="notif-panel" id="notifPanel">
+        <div class="notif-head">Notifications</div>
+        <div id="notifList"><div class="notif-empty">No new notifications</div></div>
+      </div>
+    </div>
+    <button class="btn btn-gold btn-sm" onclick="showPage('salary',document.querySelectorAll('.nav-item')[1])">
+      <svg viewBox="0 0 16 16"><path d="M8 1v14M1 8h14"/></svg>New Payroll
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════ OVERVIEW PAGE ═══════════════ -->
+<div class="pg active" id="pg-overview">
+  <div class="ph">
+    <div><h1>Dashboard Overview</h1><div class="sub" id="ovSub">Loading…</div></div>
+    <div class="ph-acts">
+      <button class="btn btn-ghost btn-sm" onclick="exportReport()">
+        <svg viewBox="0 0 16 16"><path d="M2 14h12M8 2v9M4.5 7.5L8 11l3.5-3.5"/></svg>Export Report
+      </button>
+    </div>
+  </div>
+  <div class="sg">
+    <div class="sc sc-gold">
+      <div class="sc-top">
+        <div><div class="sc-lbl">Total Payroll</div><div class="sc-val gld"><span class="cur">₹</span><span id="ovPayroll">0</span></div></div>
+        <div class="sc-icon" style="background:var(--gold-bg);color:var(--gold2)"><svg viewBox="0 0 16 16"><path d="M8 1v14M3 5.5h7a2.5 2.5 0 010 5H5a2.5 2.5 0 000 5h8"/></svg></div>
+      </div>
+      <div class="sc-sub">This month gross</div>
+    </div>
+    <div class="sc">
+      <div class="sc-top">
+        <div><div class="sc-lbl">Net Disbursed</div><div class="sc-val grn"><span class="cur">₹</span><span id="ovNet">0</span></div></div>
+        <div class="sc-icon" style="background:var(--green-bg);color:var(--green2)"><svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8"/></svg></div>
+      </div>
+      <div class="sc-sub">After all deductions</div>
+    </div>
+    <div class="sc">
+      <div class="sc-top">
+        <div><div class="sc-lbl">Total PF</div><div class="sc-val"><span class="cur">₹</span><span id="ovPF">0</span></div></div>
+        <div class="sc-icon" style="background:var(--violet-bg);color:var(--violet2)"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M6 6h4M6 9h4"/></svg></div>
+      </div>
+      <div class="sc-sub">Emp + Employer</div>
+    </div>
+    <div class="sc">
+      <div class="sc-top">
+        <div><div class="sc-lbl">Active Staff</div><div class="sc-val"><span id="ovStaff">0</span></div></div>
+        <div class="sc-icon" style="background:var(--orange-bg);color:var(--orange2)"><svg viewBox="0 0 16 16"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm5 7H3a5 5 0 0 1 10 0z"/></svg></div>
+      </div>
+      <div class="sc-sub">Registered employees</div>
+    </div>
+    <div class="sc">
+      <div class="sc-top">
+        <div><div class="sc-lbl">Pending Slips</div><div class="sc-val red"><span id="ovPending">0</span></div></div>
+        <div class="sc-icon" style="background:var(--red-bg);color:var(--red2)"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M8 5v3M8 11v.5"/></svg></div>
+      </div>
+      <div class="sc-sub">Awaiting payment</div>
+    </div>
+  </div>
+  <div class="action-grid">
+    <div class="action-tile" onclick="showPage('salary',document.querySelectorAll('.nav-item')[1])">
+      <div class="at-icon" style="background:var(--gold-bg);color:var(--gold2)"><svg viewBox="0 0 16 16"><path d="M8 1v14M3 5.5h7a2.5 2.5 0 010 5H5a2.5 2.5 0 000 5h8"/></svg></div>
+      <div><div class="at-label">Assign Monthly Salary</div><div class="at-sub">Process payroll</div></div>
+    </div>
+    <div class="action-tile" onclick="openAddStaff()">
+      <div class="at-icon" style="background:var(--green-bg);color:var(--green2)"><svg viewBox="0 0 16 16"><path d="M8 1v14M1 8h14"/></svg></div>
+      <div><div class="at-label">Add New Staff</div><div class="at-sub">Register employee</div></div>
+    </div>
+    <div class="action-tile" onclick="markAllPaid()">
+      <div class="at-icon" style="background:var(--blue-bg);color:var(--blue2)"><svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8"/></svg></div>
+      <div><div class="at-label">Mark All Paid</div><div class="at-sub">Bulk update</div></div>
+    </div>
+    <div class="action-tile" onclick="showPage('approvals',document.querySelectorAll('.nav-item')[7])">
+      <div class="at-icon" style="background:var(--orange-bg);color:var(--orange2)"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M8 5v3M8 11v.5"/></svg></div>
+      <div><div class="at-label">Pending Approvals</div><div class="at-sub" id="ovAppCount">0 awaiting</div></div>
+    </div>
+    <div class="action-tile" onclick="pushPayrollToBank()">
+      <div class="at-icon" style="background:var(--teal-bg);color:var(--teal2)"><svg viewBox="0 0 16 16"><path d="M1 5h14M1 10h14M4 2v12M12 2v12"/></svg></div>
+      <div><div class="at-label">Push to Bank</div><div class="at-sub">NEFT batch file</div></div>
+    </div>
+    <div class="action-tile" onclick="exportSalaryCSV()">
+      <div class="at-icon" style="background:var(--violet-bg);color:var(--violet2)"><svg viewBox="0 0 16 16"><path d="M2 14h12M8 2v9M4.5 7.5L8 11l3.5-3.5"/></svg></div>
+      <div><div class="at-label">Export Payroll CSV</div><div class="at-sub">All records</div></div>
+    </div>
+    <div class="action-tile" onclick="exportStaffCSV()">
+      <div class="at-icon" style="background:var(--teal-bg);color:var(--teal2)"><svg viewBox="0 0 16 16"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm5 7H3a5 5 0 0 1 10 0z"/></svg></div>
+      <div><div class="at-label">Export Staff CSV</div><div class="at-sub">Directory</div></div>
+    </div>
+    <div class="action-tile" onclick="showPage('reports',document.querySelectorAll('.nav-item')[14])">
+      <div class="at-icon" style="background:var(--gold-bg);color:var(--gold2)"><svg viewBox="0 0 16 16"><path d="M1 12l4-4 3 3 4-5 3 3"/></svg></div>
+      <div><div class="at-label">Analytics</div><div class="at-sub">Charts & trends</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <div><div class="card-title">Recent Salary Activity</div><div class="card-sub">Latest payroll records</div></div>
+      <div class="card-acts">
+        <select class="sel" id="ovMonthSel" onchange="renderOvTable()">
+          <option value="June 2026">June 2026</option><option value="May 2026">May 2026</option>
+          <option value="April 2026">April 2026</option><option value="March 2026">March 2026</option>
+        </select>
+        <button class="btn btn-green btn-sm" onclick="markAllPaid()">
+          <svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8"/></svg>Mark All Paid
+        </button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="t"><thead><tr><th>Staff</th><th>Designation</th><th>Gross</th><th>PF (Emp)</th><th>ESI</th><th>Net Pay</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="ovTable"><tr><td colspan="8" style="text-align:center;padding:28px;color:var(--td)">Loading…</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ASSIGN SALARY PAGE ═══════════════ -->
+<div class="pg" id="pg-salary">
+  <div class="ph"><div><h1>Assign Salary</h1><div class="sub">Assign monthly salary — saved to MySQL database</div></div></div>
+  <div class="card" style="max-width:720px">
+    <div class="card-head"><div class="card-title">Salary Assignment Form</div></div>
+    <div class="mi">
+      <div class="info-box blue">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M8 5v3M8 11v.5"/></svg>
+        All salary data is saved directly to your MySQL database in real-time.
+      </div>
+      <div class="section-head">
+        <svg viewBox="0 0 16 16"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm5 7H3a5 5 0 0 1 10 0z"/></svg>
+        Step 1 — Select Staff Member & Month
+      </div>
+      <div class="grid-2" style="margin-bottom:14px">
+        <div class="field"><label class="lbl">Staff Member</label>
+          <select class="inp sel" id="salStaff" onchange="onStaffSelect()" style="background:var(--surface2);color:#fff;padding:9px 12px;width:100%">
+            <option value="">— Select staff —</option>
+          </select>
+        </div>
+        <div class="field"><label class="lbl">Salary Month</label>
+          <select class="inp sel" id="salMonth" style="background:var(--surface2);color:#fff;padding:9px 12px;width:100%">
+            <option value="June 2026">June 2026</option><option value="May 2026">May 2026</option>
+            <option value="April 2026">April 2026</option><option value="March 2026">March 2026</option>
+            <option value="February 2026">February 2026</option><option value="January 2026">January 2026</option>
+          </select>
+        </div>
+      </div>
+      <div class="section-head"><svg viewBox="0 0 16 16"><path d="M8 1v14M3 5.5h7a2.5 2.5 0 010 5H5a2.5 2.5 0 000 5h8"/></svg>Step 2 — Earnings & Attendance</div>
+      <div class="grid-3" style="margin-bottom:4px">
+        <div class="field"><label class="lbl">Gross Salary (₹)</label><input class="inp" id="salGross" type="number" placeholder="28000" oninput="calcSalary()"/></div>
+        <div class="field"><label class="lbl">Days Worked</label><input class="inp" id="salDays" type="number" placeholder="26" max="31" oninput="calcSalary()"/></div>
+        <div class="field"><label class="lbl">Total Working Days</label><input class="inp" id="salTotDays" type="number" placeholder="26" max="31" value="26" oninput="calcSalary()"/></div>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label class="lbl">Advance Deduction (₹)</label><input class="inp" id="salAdv" type="number" placeholder="0" value="0" oninput="calcSalary()"/></div>
+        <div class="field"><label class="lbl">Other Deductions (₹)</label><input class="inp" id="salOther" type="number" placeholder="0" value="0" oninput="calcSalary()"/></div>
+        <div class="field"><label class="lbl">TDS (₹)</label><input class="inp" id="salTDS" type="number" placeholder="0" value="0" oninput="calcSalary()"/></div>
+      </div>
+      <div class="section-head"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M6 6h4M6 9h4"/></svg>Step 3 — Auto Calculation</div>
+      <div class="calc-box">
+        <div class="calc-row"><span class="cr-label">Gross Salary</span><span class="cr-val grn" id="cGross">₹0</span></div>
+        <div class="calc-row"><span class="cr-label">Basic (60%)</span><span class="cr-val" id="cBasic">₹0</span></div>
+        <div class="calc-row"><span class="cr-label">PF — Employee (12% of Basic)</span><span class="cr-val red" id="cPFEmp">−₹0</span></div>
+        <div class="calc-row"><span class="cr-label">PF — Employer (12% of Basic)</span><span class="cr-val" style="color:rgba(255,255,255,0.3)" id="cPFEmpr">₹0 (Employer)</span></div>
+        <div class="calc-row"><span class="cr-label">ESI — Employee (0.75%)</span><span class="cr-val red" id="cESIEmp">−₹0</span></div>
+        <div class="calc-row"><span class="cr-label">ESI — Employer (3.25%)</span><span class="cr-val" style="color:rgba(255,255,255,0.3)" id="cESIEmpr">₹0 (Employer)</span></div>
+        <div class="calc-row"><span class="cr-label">TDS</span><span class="cr-val red" id="cTDS">−₹0</span></div>
+        <div class="calc-row"><span class="cr-label">Advance Recovery</span><span class="cr-val red" id="cAdv">−₹0</span></div>
+        <div class="calc-row"><span class="cr-label">Other Deductions</span><span class="cr-val red" id="cOther">−₹0</span></div>
+        <div class="calc-row"><span class="cr-label">LWP (Loss of Pay)</span><span class="cr-val red" id="cLWP">−₹0</span></div>
+        <div class="calc-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--gold-border)">
+          <span style="color:var(--gold2);font-weight:700">NET TAKE-HOME</span>
+          <span class="cr-val grn" id="cNet" style="font-size:1rem;font-family:'Playfair Display',serif">₹0</span>
+        </div>
+      </div>
+      <div class="field" style="margin-top:14px"><label class="lbl">Remarks (optional)</label>
+        <input class="inp" id="salRemarks" type="text" placeholder="e.g. Increment applied, advance recovered…"/>
+      </div>
+      <div style="display:flex;gap:9px;margin-top:6px;flex-wrap:wrap">
+        <button class="btn btn-gold" style="flex:1;min-width:160px" id="saveSalBtn" onclick="saveSalary()">
+          <span class="btn-lbl">Save Salary Record</span><div class="spin spin-white"></div>
+          <svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8"/></svg>
+        </button>
+        <button class="btn btn-blue" onclick="saveSalaryAndPreviewSlip()">
+          <svg viewBox="0 0 16 16"><path d="M2 14h12M8 2v9M4.5 7.5L8 11l3.5-3.5"/></svg>Save & View Slip
+        </button>
+        <button class="btn btn-ghost" onclick="resetSalaryForm()">
+          <svg viewBox="0 0 16 16"><path d="M2 2l12 12M14 2 2 14"/></svg>Reset
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SALARY RECORDS PAGE ═══════════════ -->
+<div class="pg" id="pg-history">
+  <div class="ph">
+    <div><h1>Salary Records</h1><div class="sub">All payroll records from MySQL database</div></div>
+    <div class="ph-acts">
+      <button class="btn btn-blue btn-sm" onclick="exportSalaryCSV()">
+        <svg viewBox="0 0 16 16"><path d="M2 14h12M8 2v9M4.5 7.5L8 11l3.5-3.5"/></svg>Export CSV
+      </button>
+      <select class="sel" id="histMonthFilter" onchange="renderSalaryHistory()">
+        <option value="all">All Months</option><option value="June 2026">June 2026</option>
+        <option value="May 2026">May 2026</option><option value="April 2026">April 2026</option>
+        <option value="March 2026">March 2026</option>
+      </select>
+      <select class="sel" id="histStatusFilter" onchange="renderSalaryHistory()">
+        <option value="all">All Status</option><option value="paid">Paid</option><option value="pending">Pending</option>
+      </select>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <div><div class="card-title">All Salary Records</div><div class="card-sub" id="histCount">0 records</div></div>
+      <div class="card-acts">
+        <button class="btn btn-green btn-sm" onclick="markAllPaid()">
+          <svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8"/></svg>Mark All Paid
+        </button>
+        <button class="btn btn-red btn-sm" onclick="confirmClearAllSalary()">
+          <svg viewBox="0 0 16 16"><path d="M2 2l12 12M14 2 2 14"/></svg>Clear All
+        </button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="t"><thead><tr><th>Staff</th><th>Designation</th><th>Month</th><th>Gross</th><th>PF</th><th>ESI</th><th>Advance</th><th>Net Pay</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="histTblBody"><tr><td colspan="10" style="text-align:center;padding:28px;color:var(--td)">Loading…</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ STAFF PAGE ═══════════════ -->
+<div class="pg" id="pg-staff">
+  <div class="ph">
+    <div><h1>Staff Members</h1><div class="sub">All staff from MySQL — real-time</div></div>
+    <div class="ph-acts">
+      <button class="btn btn-blue btn-sm" onclick="exportStaffCSV()">
+        <svg viewBox="0 0 16 16"><path d="M2 14h12M8 2v9M4.5 7.5L8 11l3.5-3.5"/></svg>Export CSV
+      </button>
+      <button class="btn btn-gold" onclick="openAddStaff()">
+        <svg viewBox="0 0 16 16"><path d="M8 1v14M1 8h14"/></svg>Add Staff
+      </button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">All Staff (<span id="staffTblCount">0</span>)</div>
+      <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+        <input class="inp inp-sm" style="width:190px" id="staffSearch" placeholder="Search name or ID…" oninput="renderStaffTable()"/>
+        <select class="sel" id="staffStatusFilter" onchange="renderStaffTable()">
+          <option value="all">All Status</option><option value="active">Active</option><option value="inactive">Inactive</option>
+        </select>
+        <select class="sel" id="staffDeptFilter" onchange="renderStaffTable()">
+          <option value="all">All Depts</option><option value="Kitchen">Kitchen</option>
+          <option value="Service">Service</option><option value="Management">Management</option>
+          <option value="Housekeeping">Housekeeping</option><option value="Security">Security</option>
+        </select>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="t"><thead><tr><th>Employee ID</th><th>Name</th><th>Designation</th><th>Department</th><th>Phone</th><th>Basic</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="staffTblBody"><tr><td colspan="8" style="text-align:center;padding:28px;color:var(--td)">Loading…</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ATTENDANCE PAGE ═══════════════ -->
+<div class="pg" id="pg-attendance">
+  <div class="ph">
+    <div><h1>Attendance</h1><div class="sub">Daily attendance tracking — synced to MySQL</div></div>
+    <div class="ph-acts">
+      <select class="sel" id="attStaffSel" onchange="renderAttCalendar()"><option value="">All Staff</option></select>
+      <select class="sel" id="attMonthSel" onchange="renderAttCalendar()">
+        <option value="2026-06">June 2026</option><option value="2026-05">May 2026</option><option value="2026-04">April 2026</option>
+      </select>
+      <button class="btn btn-green btn-sm" onclick="markTodayAll('present')">
+        <svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8"/></svg>Mark All Present
+      </button>
+      <button class="btn btn-blue btn-sm" onclick="exportAttendanceReport()">
+        <svg viewBox="0 0 16 16"><path d="M2 14h12M8 2v9M4.5 7.5L8 11l3.5-3.5"/></svg>Export
+      </button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <div><div class="card-title">Attendance Sheet — <span id="attMonthLabel">June 2026</span></div></div>
+      <div class="card-acts"><button class="btn btn-red btn-sm" onclick="markTodayAll('absent')">Mark All Absent</button></div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="t"><thead><tr><th>Staff</th><th>Designation</th><th>Present</th><th>Absent</th><th>Half</th><th>Today Status</th><th>Mark Today</th></tr></thead>
+      <tbody id="attTblBody"><tr><td colspan="7" style="text-align:center;padding:28px;color:var(--td)">Loading…</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ LEAVE REQUESTS PAGE ═══════════════ -->
+<div class="pg" id="pg-leave">
+  <div class="ph">
+    <div><h1>Leave Requests</h1><div class="sub">Staff leave applications and management</div></div>
+    <div class="ph-acts">
+      <button class="btn btn-green btn-sm" onclick="approveAllLeaves()">
+        <svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8"/></svg>Approve All
+      </button>
+      <button class="btn btn-gold btn-sm" onclick="openAddLeave()">
+        <svg viewBox="0 0 16 16"><path d="M8 1v14M1 8h14"/></svg>Add Leave
+      </button>
+    </div>
+  </div>
+  <div class="grid-2" style="gap:16px;margin-bottom:18px">
+    <div class="sc"><div class="sc-lbl">Pending Requests</div><div class="sc-val red"><span id="leavePendingCount">0</span></div><div class="sc-sub">Awaiting approval</div></div>
+    <div class="sc"><div class="sc-lbl">Approved This Month</div><div class="sc-val grn"><span id="leaveApprovedCount">0</span></div><div class="sc-sub">Leaves granted</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">All Leave Requests</div>
+      <div class="card-acts">
+        <select class="sel" id="leaveStatusFilter" onchange="renderLeaveRequests()">
+          <option value="all">All Status</option><option value="pending">Pending</option>
+          <option value="approved">Approved</option><option value="rejected">Rejected</option>
+        </select>
+      </div>
+    </div>
+    <div id="leaveList" style="padding:8px 0"><div style="text-align:center;padding:32px;color:var(--td)">Loading…</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════ APPROVALS PAGE ═══════════════ -->
+<div class="pg" id="pg-approvals">
+  <div class="ph">
+    <div><h1>Pending Approvals</h1><div class="sub">Staff registrations from portal — direct from DB</div></div>
+    <div class="ph-acts">
+      <button class="btn btn-green btn-sm" onclick="approveAllPending()">
+        <svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8"/></svg>Approve All
+      </button>
+      <button class="btn btn-red btn-sm" onclick="rejectAllPending()">
+        <svg viewBox="0 0 16 16"><path d="M2 2l12 12M14 2 2 14"/></svg>Reject All
+      </button>
+    </div>
+  </div>
+  <div class="info-box gold">
+    <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M8 5v3M8 11v.5"/></svg>
+    Staff who registered via the Employee Portal appear here in real-time. Approving adds them as active employees in the database.
+  </div>
+  <div id="approvalsList"><div style="text-align:center;padding:32px;color:var(--td)">Loading…</div></div>
+</div>
+
+<!-- ═══════════════ LOANS & ADVANCES PAGE ═══════════════ -->
+<div class="pg" id="pg-loans">
+  <div class="ph">
+    <div><h1>Loans & Advances</h1><div class="sub">Track employee loans and advance deductions</div></div>
+    <div class="ph-acts">
+      <button class="btn btn-gold" onclick="openAddLoan()">
+        <svg viewBox="0 0 16 16"><path d="M8 1v14M1 8h14"/></svg>Issue Loan/Advance
+      </button>
+    </div>
+  </div>
+  <div class="grid-3" style="gap:14px;margin-bottom:20px">
+    <div class="sc"><div class="sc-lbl">Total Outstanding</div><div class="sc-val red"><span class="cur">₹</span><span id="loanOutstanding">0</span></div><div class="sc-sub">Active loan balances</div></div>
+    <div class="sc"><div class="sc-lbl">Recovered This Month</div><div class="sc-val grn"><span class="cur">₹</span><span id="loanRecovered">0</span></div><div class="sc-sub">Deducted from salaries</div></div>
+    <div class="sc"><div class="sc-lbl">Active Loan Holders</div><div class="sc-val"><span id="loanCount">0</span></div><div class="sc-sub">Employees with loans</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">Loan & Advance Register</div></div>
+    <div class="tbl-wrap">
+      <table class="t"><thead><tr><th>Staff</th><th>Type</th><th>Amount</th><th>Date</th><th>Balance</th><th>Monthly EMI</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="loanTblBody"><tr><td colspan="8" style="text-align:center;padding:28px;color:var(--td)">No loan records</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ DOCUMENTS PAGE ═══════════════ -->
+<div class="pg" id="pg-documents">
+  <div class="ph">
+    <div><h1>Documents</h1><div class="sub">Staff documents and compliance records</div></div>
+    <div class="ph-acts">
+      <button class="btn btn-gold btn-sm" onclick="openUploadDoc()">
+        <svg viewBox="0 0 16 16"><path d="M2 2h12M8 14V5M4.5 8.5L8 5l3.5 3.5"/></svg>Upload Document
+      </button>
+    </div>
+  </div>
+  <div class="grid-4" style="gap:12px;margin-bottom:20px">
+    <div class="sc"><div class="sc-lbl">Offer Letters</div><div class="sc-val"><span id="docOffer">0</span></div></div>
+    <div class="sc"><div class="sc-lbl">Salary Slips</div><div class="sc-val"><span id="docSlips">0</span></div></div>
+    <div class="sc"><div class="sc-lbl">PF Forms</div><div class="sc-val"><span id="docPF">0</span></div></div>
+    <div class="sc"><div class="sc-lbl">Compliance Docs</div><div class="sc-val"><span id="docCompliance">0</span></div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">Document Library</div></div>
+    <div class="tbl-wrap">
+      <table class="t"><thead><tr><th>Document</th><th>Type</th><th>Staff</th><th>Uploaded</th><th>Size</th><th>Actions</th></tr></thead>
+      <tbody id="docTblBody"><tr><td colspan="6" style="text-align:center;padding:28px;color:var(--td)">No documents uploaded</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PERFORMANCE PAGE ═══════════════ -->
+<div class="pg" id="pg-performance">
+  <div class="ph">
+    <div><h1>Performance</h1><div class="sub">Staff ratings and reviews</div></div>
+    <div class="ph-acts">
+      <button class="btn btn-gold btn-sm" onclick="openAddReview()">
+        <svg viewBox="0 0 16 16"><path d="M8 1v14M1 8h14"/></svg>Add Review
+      </button>
+    </div>
+  </div>
+  <div class="grid-2" style="gap:16px;margin-bottom:20px">
+    <div class="card" style="margin-bottom:0">
+      <div class="card-head"><div class="card-title">Staff Performance Scores</div><div class="card-sub">Average monthly rating</div></div>
+      <div class="chart-bar-wrap" id="perfChart"><div style="text-align:center;padding:24px;color:var(--td)">Loading…</div></div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-head"><div class="card-title">Review History</div><div class="card-sub">Recent evaluations</div></div>
+      <div id="reviewList" style="padding:12px 18px"><div style="color:var(--td);font-size:.76rem">No reviews yet</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ANALYTICS PAGE ═══════════════ -->
+<div class="pg" id="pg-reports">
+  <div class="ph">
+    <div><h1>Analytics</h1><div class="sub">Payroll trends and staff distribution</div></div>
+    <div class="ph-acts">
+      <button class="btn btn-ghost btn-sm" onclick="renderReports()">
+        <svg viewBox="0 0 16 16"><path d="M2 8a6 6 0 1010.8-3.6M14 2v5h-5"/></svg>Refresh
+      </button>
+    </div>
+  </div>
+  <div class="grid-2" style="gap:18px;margin-bottom:18px">
+    <div class="card" style="margin-bottom:0">
+      <div class="card-head"><div class="card-title">Payroll by Staff</div><div class="card-sub">Current month gross</div></div>
+      <div class="chart-bar-wrap" id="payrollChart"><div style="text-align:center;padding:24px;color:var(--td)">Loading…</div></div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-head"><div class="card-title">Department Distribution</div><div class="card-sub">Active staff count</div></div>
+      <div class="chart-bar-wrap" id="deptChart"><div style="text-align:center;padding:24px;color:var(--td)">Loading…</div></div>
+    </div>
+  </div>
+  <div class="grid-2" style="gap:18px">
+    <div class="card" style="margin-bottom:0">
+      <div class="card-head"><div class="card-title">Monthly Payroll Trend</div><div class="card-sub">Gross payout per month</div></div>
+      <div class="chart-bar-wrap" id="trendChart"><div style="text-align:center;padding:24px;color:var(--td)">Loading…</div></div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-head"><div class="card-title">Deduction Breakdown</div><div class="card-sub">PF, ESI, TDS, Advance</div></div>
+      <div class="chart-bar-wrap" id="dedChart"><div style="text-align:center;padding:24px;color:var(--td)">Loading…</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ARCHIVE PAGE ═══════════════ -->
+<div class="pg" id="pg-archive">
+  <div class="ph">
+    <div><h1>Archive</h1><div class="sub">Historical records and ex-employee data</div></div>
+    <div class="ph-acts">
+      <button class="btn btn-ghost btn-sm" onclick="exportArchivedData()">
+        <svg viewBox="0 0 16 16"><path d="M2 14h12M8 2v9M4.5 7.5L8 11l3.5-3.5"/></svg>Export Archive
+      </button>
+    </div>
+  </div>
+
+  <!-- ARCHIVE HEADER BANNER -->
+  <div class="archive-header">
+    <div class="archive-header-icon">
+      <svg viewBox="0 0 22 22"><path d="M2 6h18v2H2zM4 8v10h14V8M9 12h4" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <div class="archive-header-title">Ex-Employee Data — Payments & Full Records</div>
+      <div class="archive-header-sub">All former employees with complete salary history, full payment records, PF contributions, and exit details. Maintained for statutory compliance and audit purposes.</div>
+    </div>
+  </div>
+
+  <!-- ARCHIVE STATS -->
+  <div class="grid-4" style="gap:10px;margin-bottom:20px">
+    <div class="sc"><div class="sc-lbl">Ex-Employees</div><div class="sc-val"><span id="archExCount">0</span></div><div class="sc-sub">Total archived</div></div>
+    <div class="sc"><div class="sc-lbl">Total Paid Out</div><div class="sc-val"><span class="cur">₹</span><span id="archTotalPaid">0</span></div><div class="sc-sub">Lifetime salaries</div></div>
+    <div class="sc"><div class="sc-lbl">Total PF Contributions</div><div class="sc-val"><span class="cur">₹</span><span id="archTotalPF">0</span></div><div class="sc-sub">Employee + Employer</div></div>
+    <div class="sc"><div class="sc-lbl">Avg Tenure</div><div class="sc-val"><span id="archAvgTenure">0</span></div><div class="sc-sub">Months per employee</div></div>
+  </div>
+
+  <!-- EX-EMPLOYEE TABLE -->
+  <div class="card">
+    <div class="card-head">
+      <div><div class="card-title">Ex-Employee Directory</div><div class="card-sub" id="archiveExCount">0 former employees</div></div>
+      <div class="card-acts">
+        <input class="inp inp-sm" style="width:180px" id="archSearch" placeholder="Search name or ID…" oninput="renderArchiveTable()"/>
+        <select class="sel" id="archDeptFilter" onchange="renderArchiveTable()">
+          <option value="all">All Departments</option>
+          <option value="Kitchen">Kitchen</option><option value="Service">Service</option>
+          <option value="Management">Management</option><option value="Housekeeping">Housekeeping</option>
+          <option value="Security">Security</option>
+        </select>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="t"><thead><tr><th>Employee ID</th><th>Name</th><th>Designation</th><th>Dept</th><th>Joined</th><th>Left On</th><th>Exit Reason</th><th>Total Salary Paid</th><th>Total PF</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="archiveTblBody"><tr><td colspan="11" style="text-align:center;padding:28px;color:var(--td)">No archived employees found</td></tr></tbody></table>
+    </div>
+  </div>
+
+  <!-- ARCHIVED SALARY PAYMENT HISTORY -->
+  <div class="card">
+    <div class="card-head">
+      <div><div class="card-title">Full Payment History — All Ex-Employees</div><div class="card-sub">Complete salary disbursement records</div></div>
+      <div class="card-acts">
+        <select class="sel" id="archStaffFilter" onchange="renderArchivePayments()">
+          <option value="all">All Ex-Employees</option>
+        </select>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="t"><thead><tr><th>Staff</th><th>Month</th><th>Gross</th><th>PF (Emp)</th><th>PF (Empr)</th><th>ESI</th><th>TDS</th><th>Net Paid</th><th>Status</th><th>Slip</th></tr></thead>
+      <tbody id="archivePayTblBody"><tr><td colspan="10" style="text-align:center;padding:28px;color:var(--td)">No payment records</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SETTINGS PAGE ═══════════════ -->
+<div class="pg" id="pg-settings">
+  <div class="ph"><div><h1>Settings</h1><div class="sub">Restaurant info, database config, admin credentials</div></div></div>
+  <div class="grid-2" style="gap:18px;align-items:start">
+    <div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-head"><div class="card-title">Restaurant Info</div></div>
+        <div class="mi">
+          <div class="field"><label class="lbl">Restaurant Name</label><input class="inp" id="s-rname" placeholder="Fusion Angul"/></div>
+          <div class="field"><label class="lbl">Location</label><input class="inp" id="s-rloc" placeholder="Angul, Odisha"/></div>
+          <div class="field"><label class="lbl">Admin Email</label><input class="inp" id="s-aemail" type="email" placeholder="admin@fusionangul.com"/></div>
+          <div class="field"><label class="lbl">Admin Name</label><input class="inp" id="s-aname" placeholder="Restaurant Admin"/></div>
+          <div class="field"><label class="lbl">Contact Phone</label><input class="inp" id="s-phone" placeholder="+91 XXXXX XXXXX"/></div>
+          <button class="btn btn-gold" style="width:100%" onclick="saveSettings()">
+            <svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8"/></svg>Save Settings
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Change Admin Password</div></div>
+        <div class="mi">
+          <div class="field"><label class="lbl">Current Password</label><input class="inp" id="s-cpwd" type="password" placeholder="••••••••"/></div>
+          <div class="field"><label class="lbl">New Password</label><input class="inp" id="s-npwd" type="password" placeholder="Min. 6 characters"/></div>
+          <div class="field"><label class="lbl">Confirm New Password</label><input class="inp" id="s-cnpwd" type="password" placeholder="Repeat new password"/></div>
+          <button class="btn btn-blue" style="width:100%" onclick="changeAdminPassword()">Update Password</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-head"><div class="card-title">MySQL Database Configuration</div></div>
+        <div class="mi">
+          <div class="info-box gold">
+            <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M8 5v3M8 11v.5"/></svg>
+            Configure your MySQL connection. The admin dashboard uses a PHP API backend to connect. Edit <code style="background:rgba(255,255,255,0.06);padding:2px 5px;border-radius:4px;font-family:'DM Mono',monospace;font-size:.75rem">api.php</code> with your credentials.
+          </div>
+          <div class="field"><label class="lbl">Database Host</label><input class="inp" id="db-host" placeholder="localhost" value="localhost"/></div>
+          <div class="field"><label class="lbl">Database Name</label><input class="inp" id="db-name" placeholder="fusion_angul_db"/></div>
+          <div class="field"><label class="lbl">Database User</label><input class="inp" id="db-user" placeholder="root"/></div>
+          <div class="field"><label class="lbl">Database Password</label><input class="inp" id="db-pass" type="password" placeholder="••••••••"/></div>
+          <div class="field"><label class="lbl">API Base URL</label><input class="inp" id="db-api" value="api.php" placeholder="api.php or https://yourserver.com/api.php"/></div>
+          <button class="btn btn-teal" style="width:100%;margin-bottom:8px" onclick="testDbConnection()">Test Connection</button>
+          <button class="btn btn-blue" style="width:100%" onclick="saveDbConfig()">Save DB Config</button>
+          <div id="dbTestResult" style="margin-top:10px;font-size:.76rem"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-head"><div class="card-title">Data Management</div></div>
+        <div class="mi" style="display:flex;flex-direction:column;gap:8px">
+          <div class="info-box blue">
+            <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M8 5v3M8 11v.5"/></svg>
+            All data is stored in MySQL. Export creates a full backup JSON file.
+          </div>
+          <button class="btn btn-blue" onclick="exportAllDataJSON()">
+            <svg viewBox="0 0 16 16"><path d="M2 14h12M8 2v9M4.5 7.5L8 11l3.5-3.5"/></svg>Export All Data (JSON)
+          </button>
+          <button class="btn btn-ghost" onclick="importDataJSON()">
+            <svg viewBox="0 0 16 16"><path d="M2 2h12M8 14V5M4.5 8.5L8 5l3.5 3.5"/></svg>Import Data (JSON)
+          </button>
+          <div class="hdiv"></div>
+          <button class="btn btn-red" onclick="confirmResetAll()">Reset All Data</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Database Stats</div></div>
+        <div class="mi" id="storageInfo"><div style="color:var(--td);font-size:.78rem">Loading…</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ═══════════════ SALARY SLIP MODAL ═══════════════ -->
+<div class="mbg" id="slipModal">
+  <div class="modal" style="max-width:540px">
+    <div class="mi">
+      <div class="mh"><h2>Salary Slip Preview</h2><button class="mc" onclick="closeModal('slipModal')">×</button></div>
+      <div class="slip-card" id="slipPreview"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn btn-gold" style="flex:1" onclick="downloadSlipPDF()">
+          <svg viewBox="0 0 16 16"><path d="M2 14h12M8 2v9M4.5 7.5L8 11l3.5-3.5"/></svg>
+          <span class="btn-lbl">Download PDF</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="slipMarkPaidBtn" onclick="markSlipAsPaid()">Mark as Paid</button>
+        <button class="btn btn-red btn-sm" id="slipDeleteBtn" onclick="deleteSlipRecord()">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ADD/EDIT STAFF MODAL ═══════════════ -->
+<div class="mbg" id="addStaffModal">
+  <div class="modal" style="max-width:680px">
+    <div class="mi">
+      <div class="mh"><h2 id="addStaffModalTitle">Add Staff Member</h2><button class="mc" onclick="closeModal('addStaffModal')">×</button></div>
+      <div class="grid-2">
+        <div class="field"><label class="lbl">First Name *</label><input class="inp" id="as-fn" placeholder="Ravi"/></div>
+        <div class="field"><label class="lbl">Last Name *</label><input class="inp" id="as-ln" placeholder="Kumar"/></div>
+        <div class="field"><label class="lbl">Email *</label><input class="inp" id="as-em" type="email" placeholder="ravi@email.com"/></div>
+        <div class="field"><label class="lbl">Phone</label><input class="inp" id="as-ph" placeholder="9876543210"/></div>
+        <div class="field"><label class="lbl">Designation *</label>
+          <select class="inp" id="as-dg" style="background:var(--surface2);color:#fff">
+            <option value="">Select…</option><option>Head Chef</option><option>Sous Chef</option>
+            <option>Line Cook</option><option>Waiter</option><option>Cashier</option>
+            <option>Manager</option><option>Housekeeping</option><option>Security</option><option>Helper</option>
+          </select>
+        </div>
+        <div class="field"><label class="lbl">Department *</label>
+          <select class="inp" id="as-dept" style="background:var(--surface2);color:#fff">
+            <option value="">Select…</option><option>Kitchen</option><option>Service</option>
+            <option>Management</option><option>Housekeeping</option><option>Security</option>
+          </select>
+        </div>
+        <div class="field"><label class="lbl">Join Date</label><input class="inp" id="as-jd" type="date"/></div>
+        <div class="field"><label class="lbl">Basic Salary (₹)</label><input class="inp" id="as-sal" type="number" placeholder="18000"/></div>
+        <div class="field"><label class="lbl">Bank Name</label><input class="inp" id="as-bk" placeholder="State Bank of India"/></div>
+        <div class="field"><label class="lbl">Account No.</label><input class="inp" id="as-ba" placeholder="20123456789"/></div>
+        <div class="field"><label class="lbl">IFSC Code</label><input class="inp" id="as-ifsc" placeholder="SBIN0001234"/></div>
+        <div class="field"><label class="lbl">PF Number</label><input class="inp" id="as-pf" placeholder="OD/ANL/00123/001"/></div>
+        <div class="field"><label class="lbl">ESI Number</label><input class="inp" id="as-esi" placeholder="12-98-765432-000-0001"/></div>
+        <div class="field"><label class="lbl">UAN</label><input class="inp" id="as-uan" placeholder="100987654321"/></div>
+        <div class="field"><label class="lbl">PAN</label><input class="inp" id="as-pan" placeholder="ABCDE1234F"/></div>
+      </div>
+      <div class="field" style="margin-top:4px"><label class="lbl">Address</label><input class="inp" id="as-addr" placeholder="House No., Street, City"/></div>
+      <div class="hdiv"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-gold" style="flex:1" id="addStaffBtn" onclick="submitStaffForm()">
+          <span class="btn-lbl" id="addStaffBtnLabel">Add Staff Member</span><div class="spin spin-white"></div>
+          <svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8"/></svg>
+        </button>
+        <button class="btn btn-ghost" onclick="closeModal('addStaffModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ STAFF DETAIL MODAL ═══════════════ -->
+<div class="mbg" id="staffDetailModal">
+  <div class="modal" style="max-width:540px">
+    <div class="mi">
+      <div class="mh"><h2>Staff Details</h2><button class="mc" onclick="closeModal('staffDetailModal')">×</button></div>
+      <div id="staffDetailContent"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn btn-gold btn-sm" id="detailSalaryBtn">Assign Salary</button>
+        <button class="btn btn-blue btn-sm" id="detailEditBtn">Edit Details</button>
+        <button class="btn btn-red btn-sm" id="detailArchiveBtn">Archive Employee</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('staffDetailModal')">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ADD LOAN MODAL ═══════════════ -->
+<div class="mbg" id="addLoanModal">
+  <div class="modal" style="max-width:480px">
+    <div class="mi">
+      <div class="mh"><h2>Issue Loan / Advance</h2><button class="mc" onclick="closeModal('addLoanModal')">×</button></div>
+      <div class="field"><label class="lbl">Staff Member</label>
+        <select class="inp" id="loan-staff" style="background:var(--surface2);color:#fff"><option value="">Select…</option></select>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label class="lbl">Type</label>
+          <select class="inp" id="loan-type" style="background:var(--surface2);color:#fff">
+            <option value="advance">Salary Advance</option><option value="loan">Personal Loan</option>
+          </select>
+        </div>
+        <div class="field"><label class="lbl">Amount (₹)</label><input class="inp" id="loan-amount" type="number" placeholder="5000"/></div>
+        <div class="field"><label class="lbl">Date Issued</label><input class="inp" id="loan-date" type="date"/></div>
+        <div class="field"><label class="lbl">Monthly EMI (₹)</label><input class="inp" id="loan-emi" type="number" placeholder="1000"/></div>
+      </div>
+      <div class="field"><label class="lbl">Reason / Notes</label><input class="inp" id="loan-notes" placeholder="Medical, home repair…"/></div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-gold" style="flex:1" onclick="saveLoan()">Issue Loan</button>
+        <button class="btn btn-ghost" onclick="closeModal('addLoanModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ADD LEAVE MODAL ═══════════════ -->
+<div class="mbg" id="addLeaveModal">
+  <div class="modal" style="max-width:480px">
+    <div class="mi">
+      <div class="mh"><h2>Add Leave Request</h2><button class="mc" onclick="closeModal('addLeaveModal')">×</button></div>
+      <div class="grid-2">
+        <div class="field"><label class="lbl">Staff Member</label>
+          <select class="inp" id="leave-staff" style="background:var(--surface2);color:#fff"><option value="">Select…</option></select>
+        </div>
+        <div class="field"><label class="lbl">Leave Type</label>
+          <select class="inp" id="leave-type" style="background:var(--surface2);color:#fff">
+            <option value="sick">Sick Leave</option><option value="casual">Casual Leave</option>
+            <option value="earned">Earned Leave</option><option value="unpaid">Unpaid Leave</option>
+          </select>
+        </div>
+        <div class="field"><label class="lbl">From Date</label><input class="inp" id="leave-from" type="date"/></div>
+        <div class="field"><label class="lbl">To Date</label><input class="inp" id="leave-to" type="date"/></div>
+      </div>
+      <div class="field"><label class="lbl">Reason</label><input class="inp" id="leave-reason" placeholder="Reason for leave…"/></div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-gold" style="flex:1" onclick="saveLeave()">Submit Leave</button>
+        <button class="btn btn-ghost" onclick="closeModal('addLeaveModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ARCHIVE EMPLOYEE DETAIL MODAL ═══════════════ -->
+<div class="mbg" id="archiveDetailModal">
+  <div class="modal" style="max-width:580px">
+    <div class="mi">
+      <div class="mh"><h2>Ex-Employee Full Record</h2><button class="mc" onclick="closeModal('archiveDetailModal')">×</button></div>
+      <div id="archiveDetailContent"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn btn-blue btn-sm" id="archiveSlipsBtn">View All Slips</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('archiveDetailModal')">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CONFIRM DIALOG ═══════════════ -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirmIcon"><svg viewBox="0 0 16 16" id="confirmIconSvg"></svg></div>
+    <div class="confirm-title" id="confirmTitle">Are you sure?</div>
+    <div class="confirm-msg" id="confirmMsg">This action cannot be undone.</div>
+    <div class="confirm-acts">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeConfirm()">Cancel</button>
+      <button class="btn" style="flex:1" id="confirmOkBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg id="t-icon" viewBox="0 0 16 16"></svg>
+  <span id="t-msg"></span>
+</div>
+
+<input type="file" id="importFileInput" accept=".json" style="display:none" onchange="handleImportFile(event)"/>
+
+<!-- ══════════════════════ JAVASCRIPT ══════════════════════ -->
+<script>
+// ─── CONFIG ──────────────────────────────────────────────────────────
+const CFG = {
+  API: (function(){
+    const s = localStorage.getItem('fa_db_api');
+    return s || 'api.php';
+  })(),
+  autoRefresh: 30000, // 30 seconds
+  sessionKey: 'fa_admin_session_v2'
+};
+
+// ─── LOCAL SETTINGS STORAGE (non-sensitive config) ───────────────────
+const LS = {
+  get(k, def=[]) { try { const v=localStorage.getItem('fa_'+k); return v?JSON.parse(v):def; } catch{return def;} },
+  set(k,v) { try { localStorage.setItem('fa_'+k,JSON.stringify(v)); } catch(e){ showToast('Storage error!','err'); } },
+  getObj(k,def={}) { try { const v=localStorage.getItem('fa_'+k); return v?JSON.parse(v):def; } catch{return def;} }
+};
+
+// ─── STATE ────────────────────────────────────────────────────────────
+let STAFF_LIST = [];
+let SALARY_RECORDS = [];
+let PENDING_APPROVALS = [];
+let ATTENDANCE = LS.get('attendance', {});
+let SETTINGS = LS.getObj('settings', {
+  restaurantName: 'Fusion Angul',
+  location: 'Angul, Odisha',
+  adminEmail: 'admin@fusionangul.com',
+  adminName: 'Restaurant Admin',
+  adminPassword: 'Admin@123'
+});
+let LOANS = [];
+let LEAVES = [];
+let ARCHIVED_STAFF = [];
+let ARCHIVED_SALARY = [];
+let DOCUMENTS = [];
+let REVIEWS = [];
+
+let currentSlipRecord = null;
+let currentSlipStaff = null;
+let editingStaffId = null;
+let dbConnected = false;
+let refreshInterval = null;
+
+// ─── DB / API LAYER ───────────────────────────────────────────────────
+async function apiCall(action, data={}) {
+  try {
+    const resp = await fetch(CFG.API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, ...data })
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const json = await resp.json();
+    return json;
+  } catch(e) {
+    // Fallback to localStorage when DB not available
+    return { success: false, error: e.message, fallback: true };
+  }
+}
+
+async function checkDbConnection() {
+  const dot = document.getElementById('dbDot');
+  const text = document.getElementById('dbStatusText');
+  const sidebarDot = document.getElementById('sidebarDbDot');
+  const sidebarText = document.getElementById('sidebarDbText');
+
+  const res = await apiCall('ping');
+  if (res.success) {
+    dbConnected = true;
+    dot.style.background = '#2ecc71';
+    text.textContent = 'MySQL connected';
+    sidebarDot.className = 'sb-conn-dot connected';
+    sidebarText.textContent = 'MySQL • Live';
+  } else {
+    dbConnected = false;
+    dot.style.background = '#e74c3c';
+    text.textContent = 'DB offline — using local cache';
+    sidebarDot.className = 'sb-conn-dot error';
+    sidebarText.textContent = 'Offline mode';
+  }
+}
+
+// ─── DATA LOADING ─────────────────────────────────────────────────────
+async function loadAllData() {
+  // Load staff
+  const staffRes = await apiCall('getStaff');
+  if (staffRes.success && staffRes.data) {
+    STAFF_LIST = staffRes.data.filter(s => s.status !== 'archived');
+    ARCHIVED_STAFF = staffRes.data.filter(s => s.status === 'archived');
+    LS.set('staff', STAFF_LIST);
+  } else {
+    STAFF_LIST = LS.get('staff', []);
+    ARCHIVED_STAFF = LS.get('archivedStaff', []);
+  }
+
+  // Load salary records
+  const salRes = await apiCall('getSalaryRecords');
+  if (salRes.success && salRes.data) {
+    SALARY_RECORDS = salRes.data.filter(r => !ARCHIVED_STAFF.map(s=>s.id).includes(r.staffId));
+    ARCHIVED_SALARY = salRes.data.filter(r => ARCHIVED_STAFF.map(s=>s.id).includes(r.staffId));
+    LS.set('salary', SALARY_RECORDS);
+  } else {
+    SALARY_RECORDS = LS.get('salary', []);
+    ARCHIVED_SALARY = LS.get('archivedSalary', []);
+  }
+
+  // Load approvals (from portal signups)
+  const apprRes = await apiCall('getPendingApprovals');
+  if (apprRes.success && apprRes.data) {
+    PENDING_APPROVALS = apprRes.data;
+  } else {
+    PENDING_APPROVALS = LS.get('approvals', []);
+  }
+
+  // Load loans
+  const loanRes = await apiCall('getLoans');
+  if (loanRes.success && loanRes.data) {
+    LOANS = loanRes.data;
+    LS.set('loans', LOANS);
+  } else {
+    LOANS = LS.get('loans', []);
+  }
+
+  // Load leaves
+  const leaveRes = await apiCall('getLeaves');
+  if (leaveRes.success && leaveRes.data) {
+    LEAVES = leaveRes.data;
+    LS.set('leaves', LEAVES);
+  } else {
+    LEAVES = LS.get('leaves', []);
+  }
+
+  // Load documents
+  DOCUMENTS = LS.get('documents', []);
+
+  // Load reviews
+  REVIEWS = LS.get('reviews', []);
+}
+
+async function saveStaffDB(staff) {
+  const res = await apiCall('saveStaff', { staff });
+  if (!res.success && !dbConnected) {
+    LS.set('staff', STAFF_LIST);
+  }
+  return res;
+}
+
+async function saveSalaryDB(record) {
+  const res = await apiCall('saveSalaryRecord', { record });
+  if (!res.success) {
+    LS.set('salary', SALARY_RECORDS);
+  }
+  return res;
+}
+
+async function updateSalaryStatusDB(id, status) {
+  const res = await apiCall('updateSalaryStatus', { id, status });
+  LS.set('salary', SALARY_RECORDS);
+  return res;
+}
+
+async function deleteFromDB(table, id) {
+  const res = await apiCall('delete', { table, id });
+  return res;
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  startClock();
+  setTopDate();
+  loadSettingsUI();
+
+  await checkDbConnection();
+  await loadAllData();
+
+  initOverview();
+  populateSalaryStaffDropdown();
+  renderStaffTable();
+  renderSalaryHistory();
+  renderOvTable();
+  renderPendingApprovals();
+  populateAttStaffSel();
+  renderAttCalendar();
+  renderLeaveRequests();
+  renderLoans();
+  renderPerformance();
+  updateStorageInfo();
+  refreshNotifications();
+
+  document.getElementById('ovSub').textContent =
+    'Admin portal — ' + new Date().toLocaleDateString('en-IN', {
+      weekday:'long', day:'numeric', month:'long', year:'numeric'
+    });
+
+  // Auto refresh every 30 seconds
+  refreshInterval = setInterval(async () => {
+    await checkDbConnection();
+    await loadAllData();
+    initOverview();
+    renderOvTable();
+    renderPendingApprovals();
+    refreshNotifications();
+    document.querySelectorAll('.nav-item').forEach(b => {
+      if (b.classList.contains('active')) {
+        const page = b.getAttribute('onclick')?.match(/'([^']+)'/)?.[1];
+        if (page === 'approvals') renderPendingApprovals();
+      }
+    });
+  }, CFG.autoRefresh);
+});
+
+// ─── CLOCK & TIME ─────────────────────────────────────────────────────
+function startClock() {
+  function tick() {
+    const now = new Date();
+    const t = now.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    document.getElementById('liveClock').textContent = t;
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+function setTopDate() {
+  document.getElementById('topDate').textContent = new Date().toLocaleDateString('en-IN', {
+    weekday:'short', day:'numeric', month:'short', year:'numeric'
+  });
+}
+
+// ─── NOTIFICATIONS ────────────────────────────────────────────────────
+function refreshNotifications() {
+  const notifs = [];
+  const pendingPay = SALARY_RECORDS.filter(r => r.status === 'pending');
+  if (pendingPay.length) notifs.push({ title: `${pendingPay.length} salary records pending payment`, time: 'Now' });
+  if (PENDING_APPROVALS.length) notifs.push({ title: `${PENDING_APPROVALS.length} staff approvals waiting`, time: 'New' });
+  const pendingLeaves = LEAVES.filter(l => l.status === 'pending');
+  if (pendingLeaves.length) notifs.push({ title: `${pendingLeaves.length} leave requests pending`, time: 'Today' });
+
+  const dot = document.getElementById('notifDot');
+  const list = document.getElementById('notifList');
+  dot.style.display = notifs.length ? 'block' : 'none';
+  if (!notifs.length) {
+    list.innerHTML = '<div class="notif-empty">No new notifications</div>';
+    return;
+  }
+  list.innerHTML = notifs.map(n => `
+    <div class="notif-item">
+      <div class="notif-title">${n.title}</div>
+      <div class="notif-time">${n.time}</div>
+    </div>`).join('');
+}
+
+function toggleNotif() {
+  document.getElementById('notifPanel').classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.notif-wrap')) {
+    document.getElementById('notifPanel').classList.remove('open');
+  }
+});
+
+// ─── OVERVIEW ─────────────────────────────────────────────────────────
+function initOverview() {
+  const month = document.getElementById('ovMonthSel')?.value || 'June 2026';
+  const recs = SALARY_RECORDS.filter(r => r.month === month);
+  const totalGross = recs.reduce((s,r)=>s+Number(r.gross),0);
+  const totalPF = recs.reduce((s,r)=>s+Number(r.pf)+Number(r.pfEmp),0);
+  const totalNet = recs.reduce((s,r)=>s+netPay(r),0);
+  const pending = SALARY_RECORDS.filter(r=>r.status==='pending').length;
+  const active = STAFF_LIST.filter(s=>s.status==='active').length;
+
+  document.getElementById('ovPayroll').textContent = fmt(totalGross);
+  document.getElementById('ovNet').textContent = fmt(totalNet);
+  document.getElementById('ovPF').textContent = fmt(totalPF);
+  document.getElementById('ovStaff').textContent = active;
+  document.getElementById('ovPending').textContent = pending;
+  document.getElementById('navStaffCount').textContent = STAFF_LIST.length;
+  document.getElementById('navApprCount').textContent = PENDING_APPROVALS.length;
+  document.getElementById('navLeaveCount').textContent = LEAVES.filter(l=>l.status==='pending').length;
+  document.getElementById('ovAppCount').textContent = PENDING_APPROVALS.length + ' awaiting';
+}
+
+function netPay(r) {
+  return Number(r.gross) - (Number(r.pf)+Number(r.esi)+Number(r.tds)+Number(r.adv)+Number(r.other)+Number(r.lwp));
+}
+
+// ─── OVERVIEW TABLE ───────────────────────────────────────────────────
+function renderOvTable() {
+  initOverview();
+  const month = document.getElementById('ovMonthSel').value;
+  const records = SALARY_RECORDS.filter(r => r.month === month);
+  const body = document.getElementById('ovTable');
+  if (!records.length) {
+    body.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--td)">No records for this month</td></tr>';
+    return;
+  }
+  body.innerHTML = records.map(r => {
+    const n = netPay(r);
+    return `<tr>
+      <td class="bold">${r.staffName}</td><td>${r.designation}</td>
+      <td class="mono">₹${fmt(r.gross)}</td>
+      <td class="mono" style="color:#7986cb">₹${fmt(r.pf)}</td>
+      <td class="mono" style="color:var(--teal2)">₹${fmt(r.esi)}</td>
+      <td class="mono" style="color:var(--green2);font-weight:700">₹${fmt(n)}</td>
+      <td><span class="badge ${r.status}">${r.status==='paid'?'✓ Paid':'⏳ Pending'}</span></td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="openSlipById(${r.id})">
+          <svg viewBox="0 0 14 14"><path d="M2 13h10M7 2v8M4 7l3 4 3-4"/></svg>Slip
+        </button>
+        ${r.status==='pending'?`<button class="btn btn-sm btn-green" onclick="markPaid(${r.id})">✓ Paid</button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── SALARY CALC ──────────────────────────────────────────────────────
+function calcSalary() {
+  const gross = +document.getElementById('salGross').value || 0;
+  const days = +document.getElementById('salDays').value || 0;
+  const tot = +document.getElementById('salTotDays').value || 26;
+  const adv = +document.getElementById('salAdv').value || 0;
+  const other = +document.getElementById('salOther').value || 0;
+  const tds = +document.getElementById('salTDS').value || 0;
+  const lwp = days > 0 && days < tot ? Math.round((gross/tot)*(tot-days)) : 0;
+  const effGross = gross - lwp;
+  const basic = Math.round(effGross * 0.6);
+  const pfEmp = Math.round(basic * 0.12), pfEmpr = Math.round(basic * 0.12);
+  const esiEmp = Math.round(effGross * 0.0075), esiEmpr = Math.round(effGross * 0.0325);
+  const n = gross - pfEmp - esiEmp - tds - adv - other - lwp;
+  document.getElementById('cGross').textContent = '₹'+fmt(gross);
+  document.getElementById('cBasic').textContent = '₹'+fmt(basic);
+  document.getElementById('cPFEmp').textContent = '−₹'+fmt(pfEmp);
+  document.getElementById('cPFEmpr').textContent = '₹'+fmt(pfEmpr)+' (Employer)';
+  document.getElementById('cESIEmp').textContent = '−₹'+fmt(esiEmp);
+  document.getElementById('cESIEmpr').textContent = '₹'+fmt(esiEmpr)+' (Employer)';
+  document.getElementById('cTDS').textContent = '−₹'+fmt(tds);
+  document.getElementById('cAdv').textContent = '−₹'+fmt(adv);
+  document.getElementById('cOther').textContent = '−₹'+fmt(other);
+  document.getElementById('cLWP').textContent = lwp > 0 ? '−₹'+fmt(lwp) : '₹0';
+  document.getElementById('cNet').textContent = '₹'+fmt(Math.max(0,n));
+}
+
+// ─── SAVE SALARY ──────────────────────────────────────────────────────
+async function saveSalary() {
+  const staffId = +document.getElementById('salStaff').value;
+  const month = document.getElementById('salMonth').value;
+  const gross = +document.getElementById('salGross').value;
+  const days = +document.getElementById('salDays').value;
+  const tot = +document.getElementById('salTotDays').value || 26;
+
+  if (!staffId) { showToast('Select a staff member.','err'); return null; }
+  if (!gross || !days) { showToast('Enter gross salary and days worked.','err'); return null; }
+
+  const adv = +document.getElementById('salAdv').value||0;
+  const other = +document.getElementById('salOther').value||0;
+  const tds = +document.getElementById('salTDS').value||0;
+  const remarks = document.getElementById('salRemarks').value.trim();
+  const lwp = days < tot ? Math.round((gross/tot)*(tot-days)) : 0;
+  const basic = Math.round((gross-lwp)*0.6);
+  const pf = Math.round(basic*0.12), pfEmp = Math.round(basic*0.12);
+  const esi = Math.round((gross-lwp)*0.0075), esiEmp = Math.round((gross-lwp)*0.0325);
+  const s = STAFF_LIST.find(x => x.id === staffId);
+
+  const existing = SALARY_RECORDS.find(r => r.staffId===staffId && r.month===month);
+  if (existing) { showToast('Salary already assigned for '+month+'. Edit existing record.','err'); return null; }
+
+  const btn = document.getElementById('saveSalBtn');
+  btn.classList.add('loading'); btn.disabled = true;
+  await delay(400);
+
+  const newRec = {
+    id: Date.now(),
+    staffId, staffName: s.name, designation: s.designation,
+    month, gross, pf, pfEmp, esi, esiEmp, tds, adv, other, lwp,
+    days, tot, remarks, status: 'pending',
+    createdAt: new Date().toISOString().split('T')[0]
+  };
+
+  SALARY_RECORDS.push(newRec);
+  const res = await saveSalaryDB(newRec);
+  if (res.success && res.id) newRec.id = res.id;
+
+  btn.classList.remove('loading'); btn.disabled = false;
+  showToast('✓ Salary saved for '+s.name+' — '+month, 'ok');
+  initOverview(); renderSalaryHistory(); renderOvTable();
+  return newRec;
+}
+
+async function saveSalaryAndPreviewSlip() {
+  const rec = await saveSalary();
+  if (!rec) return;
+  await delay(300);
+  openSlipById(rec.id);
+}
+
+function onStaffSelect() {
+  const id = +document.getElementById('salStaff').value;
+  if (!id) return;
+  const s = STAFF_LIST.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('salGross').value = s.basic || '';
+  calcSalary();
+}
+
+function resetSalaryForm() {
+  ['salStaff','salMonth','salGross','salDays'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.tagName !== 'SELECT') el.value = '';
+  });
+  document.getElementById('salMonth').value = 'June 2026';
+  document.getElementById('salTotDays').value = '26';
+  document.getElementById('salAdv').value = '0';
+  document.getElementById('salOther').value = '0';
+  document.getElementById('salTDS').value = '0';
+  document.getElementById('salRemarks').value = '';
+  calcSalary();
+  showToast('Form cleared','info');
+}
+
+function populateSalaryStaffDropdown() {
+  const sel = document.getElementById('salStaff');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Select staff —</option>';
+  STAFF_LIST.filter(s => s.status==='active').forEach(s => {
+    sel.innerHTML += `<option value="${s.id}">${s.name} (${s.designation})</option>`;
+  });
+  if (cur) sel.value = cur;
+
+  // Also populate loan and leave dropdowns
+  ['loan-staff','leave-staff'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = '<option value="">Select…</option>';
+    STAFF_LIST.filter(s=>s.status==='active').forEach(s => {
+      el.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+    });
+  });
+}
+
+// ─── SALARY HISTORY ───────────────────────────────────────────────────
+function renderSalaryHistory() {
+  const mf = document.getElementById('histMonthFilter').value;
+  const sf = document.getElementById('histStatusFilter').value;
+  let records = [...SALARY_RECORDS];
+  if (mf !== 'all') records = records.filter(r => r.month === mf);
+  if (sf !== 'all') records = records.filter(r => r.status === sf);
+  document.getElementById('histCount').textContent = records.length + ' records';
+  const body = document.getElementById('histTblBody');
+  if (!records.length) {
+    body.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:28px;color:var(--td)">No records found</td></tr>';
+    return;
+  }
+  body.innerHTML = records.map(r => {
+    const n = netPay(r);
+    return `<tr>
+      <td class="bold">${r.staffName}</td><td>${r.designation}</td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:.7rem;color:var(--gold2)">${r.month}</span></td>
+      <td class="mono">₹${fmt(r.gross)}</td>
+      <td class="mono" style="color:#7986cb">₹${fmt(r.pf)}</td>
+      <td class="mono" style="color:var(--teal2)">₹${fmt(r.esi)}</td>
+      <td class="mono" style="color:var(--red2)">₹${fmt(r.adv)}</td>
+      <td class="mono" style="color:var(--green2);font-weight:700">₹${fmt(n)}</td>
+      <td><span class="badge ${r.status}">${r.status==='paid'?'✓ Paid':'⏳ Pending'}</span></td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="openSlipById(${r.id})">
+          <svg viewBox="0 0 14 14"><path d="M2 13h10M7 2v8M4 7l3 4 3-4"/></svg>Slip
+        </button>
+        ${r.status==='pending'?`<button class="btn btn-sm btn-green" onclick="markPaid(${r.id})">✓ Paid</button>`:''}
+        <button class="btn btn-red btn-sm" onclick="deleteSalaryRecord(${r.id})">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function markPaid(id) {
+  const rec = SALARY_RECORDS.find(r => r.id === id);
+  if (!rec) return;
+  rec.status = 'paid';
+  await updateSalaryStatusDB(id, 'paid');
+  showToast('✓ Marked as Paid: '+rec.staffName, 'ok');
+  renderSalaryHistory(); initOverview(); renderOvTable();
+}
+
+async function markAllPaid() {
+  const pending = SALARY_RECORDS.filter(r => r.status==='pending');
+  if (!pending.length) { showToast('No pending records','info'); return; }
+  for (const r of pending) {
+    r.status = 'paid';
+    await updateSalaryStatusDB(r.id, 'paid');
+  }
+  showToast('✓ All '+pending.length+' records marked as Paid','ok');
+  renderSalaryHistory(); initOverview(); renderOvTable();
+}
+
+function deleteSalaryRecord(id) {
+  openConfirm('Delete Record','This salary record will be permanently deleted.','err', async () => {
+    await deleteFromDB('salary_records', id);
+    SALARY_RECORDS = SALARY_RECORDS.filter(r => r.id !== id);
+    renderSalaryHistory(); initOverview(); renderOvTable();
+    showToast('Salary record deleted','ok');
+  });
+}
+
+function confirmClearAllSalary() {
+  openConfirm('Clear All Salary Records','All salary records will be permanently deleted.','err', async () => {
+    for (const r of SALARY_RECORDS) await deleteFromDB('salary_records', r.id);
+    SALARY_RECORDS = [];
+    renderSalaryHistory(); initOverview(); renderOvTable();
+    showToast('All salary records cleared','ok');
+  });
+}
+
+// ─── STAFF TABLE ──────────────────────────────────────────────────────
+function renderStaffTable() {
+  const q = (document.getElementById('staffSearch')?.value||'').toLowerCase();
+  const sf = document.getElementById('staffStatusFilter')?.value||'all';
+  const df = document.getElementById('staffDeptFilter')?.value||'all';
+  let list = STAFF_LIST.filter(s =>
+    s.name.toLowerCase().includes(q) ||
+    (s.employeeId||'').toLowerCase().includes(q) ||
+    (s.email||'').toLowerCase().includes(q)
+  );
+  if (sf !== 'all') list = list.filter(s => s.status === sf);
+  if (df !== 'all') list = list.filter(s => s.department === df);
+  document.getElementById('staffTblCount').textContent = list.length;
+  document.getElementById('staffTblBody').innerHTML = list.map(s => `
+    <tr>
+      <td class="mono" style="color:var(--gold2)">${s.employeeId||'—'}</td>
+      <td class="bold">${s.name}</td>
+      <td>${s.designation}</td><td>${s.department}</td>
+      <td style="font-size:.75rem;color:var(--tm)">${s.phone||'—'}</td>
+      <td class="mono">₹${fmt(s.basic)}</td>
+      <td><span class="badge ${s.status}">${s.status==='active'?'Active':'Inactive'}</span></td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="openSalaryFor(${s.id})">Salary</button>
+        <button class="btn btn-blue btn-sm" onclick="viewStaffDetail(${s.id})">View</button>
+        <button class="btn btn-ghost btn-sm" onclick="openEditStaff(${s.id})">Edit</button>
+        <button class="btn btn-sm ${s.status==='active'?'btn-red':'btn-green'}" onclick="toggleStaffStatus(${s.id})">
+          ${s.status==='active'?'Deactivate':'Activate'}
+        </button>
+        <button class="btn btn-sm" style="background:rgba(127,140,141,0.1);color:#95a5a6;border:1px solid rgba(127,140,141,0.2)" onclick="archiveEmployee(${s.id})">Archive</button>
+      </td>
+    </tr>`
+  ).join('') || '<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--td)">No staff found</td></tr>';
+}
+
+function toggleStaffStatus(id) {
+  const s = STAFF_LIST.find(x => x.id===id);
+  if (!s) return;
+  const newStatus = s.status==='active'?'inactive':'active';
+  openConfirm(
+    newStatus==='inactive'?'Deactivate Staff':'Activate Staff',
+    `${s.name} will be marked as ${newStatus}.`,
+    newStatus==='inactive'?'err':'ok',
+    async () => {
+      s.status = newStatus;
+      await saveStaffDB(s);
+      renderStaffTable(); initOverview(); populateSalaryStaffDropdown();
+      showToast(s.name+' — '+newStatus, 'ok');
+    }
+  );
+}
+
+function archiveEmployee(id) {
+  const s = STAFF_LIST.find(x => x.id===id);
+  if (!s) return;
+  openConfirm(
+    'Archive Employee',
+    `Archive ${s.name}? They will be moved to the ex-employee archive and removed from active payroll.`,
+    'err',
+    async () => {
+      s.status = 'archived';
+      s.exitDate = new Date().toISOString().split('T')[0];
+      s.exitReason = 'Resigned';
+      await saveStaffDB(s);
+      ARCHIVED_STAFF.push(s);
+      STAFF_LIST = STAFF_LIST.filter(x => x.id !== id);
+      // Move salary records to archived
+      const staffSalary = SALARY_RECORDS.filter(r => r.staffId === id);
+      ARCHIVED_SALARY.push(...staffSalary);
+      SALARY_RECORDS = SALARY_RECORDS.filter(r => r.staffId !== id);
+      LS.set('archivedStaff', ARCHIVED_STAFF);
+      LS.set('archivedSalary', ARCHIVED_SALARY);
+      renderStaffTable(); initOverview(); populateSalaryStaffDropdown();
+      renderArchiveTable(); renderArchivePayments(); updateArchiveStats();
+      showToast(s.name+' archived', 'ok');
+    }
+  );
+}
+
+function viewStaffDetail(id) {
+  const s = STAFF_LIST.find(x => x.id===id);
+  if (!s) return;
+  const recs = SALARY_RECORDS.filter(r => r.staffId===id);
+  const totalPaid = recs.filter(r=>r.status==='paid').reduce((sum,r)=>sum+netPay(r),0);
+  document.getElementById('staffDetailContent').innerHTML = `
+    <div class="grid-2" style="gap:10px;margin-bottom:14px">
+      <div><div class="lbl">Employee ID</div><div class="mono" style="color:var(--gold2)">${s.employeeId||'—'}</div></div>
+      <div><div class="lbl">Status</div><span class="badge ${s.status}">${s.status==='active'?'Active':'Inactive'}</span></div>
+      <div><div class="lbl">Full Name</div><div style="color:#fff;font-weight:600">${s.name}</div></div>
+      <div><div class="lbl">Email</div><div style="color:var(--tm);font-size:.82rem">${s.email||'—'}</div></div>
+      <div><div class="lbl">Phone</div><div style="color:var(--tm);font-size:.82rem">${s.phone||'—'}</div></div>
+      <div><div class="lbl">Designation</div><div style="color:#fff">${s.designation}</div></div>
+      <div><div class="lbl">Department</div><div style="color:#fff">${s.department}</div></div>
+      <div><div class="lbl">Join Date</div><div class="mono">${s.joinDate||'—'}</div></div>
+      <div><div class="lbl">Basic Salary</div><div class="mono" style="color:var(--gold2)">₹${fmt(s.basic)}</div></div>
+      <div><div class="lbl">Total Paid</div><div class="mono" style="color:var(--green2)">₹${fmt(totalPaid)}</div></div>
+      <div><div class="lbl">Bank</div><div style="color:var(--tm);font-size:.8rem">${s.bank||'—'} — ${s.bankAcc||'—'}</div></div>
+      <div><div class="lbl">IFSC</div><div class="mono" style="font-size:.73rem;color:var(--tm)">${s.ifsc||'—'}</div></div>
+    </div>
+    <div class="hdiv"></div>
+    <div class="grid-3" style="gap:8px;margin-bottom:14px">
+      <div><div class="lbl">PF No.</div><div class="mono" style="font-size:.69rem;color:var(--tm)">${s.pfNo||'—'}</div></div>
+      <div><div class="lbl">ESI No.</div><div class="mono" style="font-size:.69rem;color:var(--tm)">${s.esiNo||'—'}</div></div>
+      <div><div class="lbl">UAN</div><div class="mono" style="font-size:.69rem;color:var(--tm)">${s.uan||'—'}</div></div>
+    </div>
+    <div style="font-size:.7rem;color:var(--td);margin-bottom:6px">Salary records: ${recs.length}</div>
+    ${recs.slice(0,4).map(r=>`
+      <div style="display:flex;justify-content:space-between;font-size:.74rem;padding:5px 0;border-bottom:1px solid var(--border)">
+        <span style="color:var(--gold2)">${r.month}</span>
+        <span>₹${fmt(netPay(r))}</span>
+        <span class="badge ${r.status}" style="font-size:.58rem">${r.status}</span>
+      </div>`).join('')}`;
+  document.getElementById('detailSalaryBtn').onclick = () => { openSalaryFor(s.id); closeModal('staffDetailModal'); };
+  document.getElementById('detailEditBtn').onclick = () => { openEditStaff(s.id); closeModal('staffDetailModal'); };
+  document.getElementById('detailArchiveBtn').onclick = () => { closeModal('staffDetailModal'); archiveEmployee(s.id); };
+  document.getElementById('staffDetailModal').classList.add('open');
+}
+
+function openAddStaff() {
+  editingStaffId = null;
+  document.getElementById('addStaffModalTitle').textContent = 'Add Staff Member';
+  document.getElementById('addStaffBtnLabel').textContent = 'Add Staff Member';
+  clearStaffForm();
+  document.getElementById('addStaffModal').classList.add('open');
+}
+
+function openEditStaff(id) {
+  const s = STAFF_LIST.find(x => x.id===id);
+  if (!s) return;
+  editingStaffId = id;
+  document.getElementById('addStaffModalTitle').textContent = 'Edit Staff — '+s.name;
+  document.getElementById('addStaffBtnLabel').textContent = 'Save Changes';
+  const parts = s.name.split(' ');
+  document.getElementById('as-fn').value = parts[0]||'';
+  document.getElementById('as-ln').value = parts.slice(1).join(' ')||'';
+  document.getElementById('as-em').value = s.email||'';
+  document.getElementById('as-ph').value = s.phone||'';
+  document.getElementById('as-dg').value = s.designation||'';
+  document.getElementById('as-dept').value = s.department||'';
+  document.getElementById('as-jd').value = s.joinDate||'';
+  document.getElementById('as-sal').value = s.basic||'';
+  document.getElementById('as-bk').value = s.bank||'';
+  document.getElementById('as-ba').value = s.bankAcc||'';
+  document.getElementById('as-ifsc').value = s.ifsc||'';
+  document.getElementById('as-pf').value = s.pfNo||'';
+  document.getElementById('as-esi').value = s.esiNo||'';
+  document.getElementById('as-uan').value = s.uan||'';
+  document.getElementById('as-pan').value = s.pan||'';
+  document.getElementById('as-addr').value = s.addr||'';
+  document.getElementById('addStaffModal').classList.add('open');
+}
+
+function clearStaffForm() {
+  ['as-fn','as-ln','as-em','as-ph','as-bk','as-ba','as-ifsc','as-pf','as-esi','as-uan','as-pan','as-addr'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  ['as-dg','as-dept'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('as-jd').value = '';
+  document.getElementById('as-sal').value = '';
+}
+
+async function submitStaffForm() {
+  const fn = gv('as-fn'), ln = gv('as-ln'), em = gv('as-em');
+  const dg = gv('as-dg'), dept = gv('as-dept');
+  if (!fn || !em || !dg || !dept) {
+    showToast('Fill required fields (Name, Email, Designation, Department)','err');
+    return;
+  }
+  const btn = document.getElementById('addStaffBtn');
+  btn.classList.add('loading'); btn.disabled = true;
+  await delay(400);
+
+  if (editingStaffId) {
+    const s = STAFF_LIST.find(x => x.id===editingStaffId);
+    if (s) {
+      s.name = fn+(ln?' '+ln:'');
+      s.email = em; s.phone = gv('as-ph');
+      s.designation = dg; s.department = dept;
+      s.joinDate = gv('as-jd');
+      s.basic = +gv('as-sal')||s.basic;
+      s.bank = gv('as-bk'); s.bankAcc = gv('as-ba');
+      s.ifsc = gv('as-ifsc'); s.pfNo = gv('as-pf');
+      s.esiNo = gv('as-esi'); s.uan = gv('as-uan');
+      s.pan = gv('as-pan'); s.addr = gv('as-addr');
+      await saveStaffDB(s);
+      showToast('✓ Staff updated: '+s.name,'ok');
+    }
+  } else {
+    if (STAFF_LIST.find(x => x.email===em)) {
+      showToast('Email already exists','err');
+      btn.classList.remove('loading'); btn.disabled = false;
+      return;
+    }
+    const empId = 'FA-'+new Date().getFullYear()+'-'+String(STAFF_LIST.length+1).padStart(3,'0');
+    const newStaff = {
+      id: Date.now(),
+      employeeId: empId,
+      name: fn+(ln?' '+ln:''),
+      designation: dg, department: dept, email: em,
+      phone: gv('as-ph'),
+      joinDate: gv('as-jd')||new Date().toISOString().split('T')[0],
+      basic: +gv('as-sal')||15000,
+      bank: gv('as-bk')||'—', bankAcc: gv('as-ba')||'—',
+      ifsc: gv('as-ifsc')||'—', pfNo: gv('as-pf')||'—',
+      esiNo: gv('as-esi')||'—', uan: gv('as-uan')||'—',
+      pan: gv('as-pan')||'—', addr: gv('as-addr')||'—',
+      status: 'active'
+    };
+    const res = await saveStaffDB(newStaff);
+    if (res.success && res.id) newStaff.id = res.id;
+    STAFF_LIST.push(newStaff);
+    showToast('✓ Staff added: '+newStaff.name+' ('+empId+')','ok');
+  }
+
+  btn.classList.remove('loading'); btn.disabled = false;
+  closeModal('addStaffModal');
+  populateSalaryStaffDropdown();
+  renderStaffTable();
+  initOverview();
+  document.getElementById('navStaffCount').textContent = STAFF_LIST.length;
+  updateStorageInfo();
+}
+
+function openSalaryFor(id) {
+  document.getElementById('salStaff').value = id;
+  onStaffSelect();
+  showPage('salary', document.querySelectorAll('.nav-item')[1]);
+}
+
+// ─── ATTENDANCE ───────────────────────────────────────────────────────
+function populateAttStaffSel() {
+  const sel = document.getElementById('attStaffSel');
+  sel.innerHTML = '<option value="">All Staff</option>';
+  STAFF_LIST.forEach(s => { sel.innerHTML += `<option value="${s.id}">${s.name}</option>`; });
+}
+
+function renderAttCalendar() {
+  const monthVal = document.getElementById('attMonthSel').value;
+  const [year, month] = monthVal.split('-').map(Number);
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('attMonthLabel').textContent = monthNames[month-1]+' '+year;
+  const filterStaff = +document.getElementById('attStaffSel').value||0;
+  const staffToShow = filterStaff ? STAFF_LIST.filter(s=>s.id===filterStaff) : STAFF_LIST;
+  const today = new Date().toISOString().split('T')[0];
+  const body = document.getElementById('attTblBody');
+  body.innerHTML = staffToShow.map(s => {
+    let presentCount=0, absentCount=0, halfCount=0;
+    const daysInMonth = new Date(year,month,0).getDate();
+    for (let d=1; d<=daysInMonth; d++) {
+      const dateStr = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const st = ATTENDANCE[`${s.id}_${dateStr}`];
+      if (st==='present') presentCount++;
+      else if (st==='absent') absentCount++;
+      else if (st==='half') halfCount += 0.5;
+    }
+    const todayKey = `${s.id}_${today}`;
+    const todayStatus = ATTENDANCE[todayKey]||'--';
+    const statusColors = { present:'var(--green2)', absent:'var(--red2)', half:'#e67e22', holiday:'var(--gold2)', '--':'var(--td)' };
+    const statusLabel = { present:'✓ Present', absent:'✗ Absent', half:'½ Half Day', holiday:'★ Holiday', '--':'Not Marked' };
+    return `<tr>
+      <td class="bold">${s.name}</td>
+      <td style="color:var(--tm)">${s.designation}</td>
+      <td class="mono" style="color:var(--green2)">${presentCount+halfCount}</td>
+      <td class="mono" style="color:var(--red2)">${absentCount}</td>
+      <td class="mono" style="color:#e67e22">${halfCount}</td>
+      <td style="color:${statusColors[todayStatus]}">${statusLabel[todayStatus]}</td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap">
+        <button class="btn btn-sm btn-green" onclick="markAtt(${s.id},'present')">P</button>
+        <button class="btn btn-sm btn-red" onclick="markAtt(${s.id},'absent')">A</button>
+        <button class="btn btn-sm" style="background:rgba(230,126,34,.1);color:#e67e22;border:1px solid rgba(230,126,34,.2)" onclick="markAtt(${s.id},'half')">½</button>
+        <button class="btn btn-sm btn-ghost" onclick="markAtt(${s.id},'holiday')">H</button>
+        ${todayStatus!=='--'?`<button class="btn btn-sm btn-ghost" onclick="clearAtt(${s.id})">✕</button>`:''}
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--td)">No staff to show</td></tr>';
+}
+
+function markAtt(staffId, status) {
+  const today = new Date().toISOString().split('T')[0];
+  const key = `${staffId}_${today}`;
+  ATTENDANCE[key] = status;
+  LS.set('attendance', ATTENDANCE);
+  apiCall('markAttendance', { staffId, date: today, status });
+  const s = STAFF_LIST.find(x => x.id===staffId);
+  const labels = { present:'Present', absent:'Absent', half:'Half Day', holiday:'Holiday' };
+  showToast(s.name+' — '+labels[status],'ok');
+  renderAttCalendar();
+}
+
+function clearAtt(staffId) {
+  const today = new Date().toISOString().split('T')[0];
+  const key = `${staffId}_${today}`;
+  delete ATTENDANCE[key];
+  LS.set('attendance', ATTENDANCE);
+  renderAttCalendar();
+}
+
+function markTodayAll(status) {
+  STAFF_LIST.filter(s=>s.status==='active').forEach(s => markAtt(s.id, status));
+  showToast('All staff marked '+status, 'ok');
+}
+
+function exportAttendanceReport() {
+  const monthVal = document.getElementById('attMonthSel').value;
+  const [year, month] = monthVal.split('-').map(Number);
+  const daysInMonth = new Date(year,month,0).getDate();
+  let csv = 'Employee ID,Name,Designation';
+  for (let d=1; d<=daysInMonth; d++) csv += ','+String(d).padStart(2,'0');
+  csv += ',Present,Absent,Half\n';
+  STAFF_LIST.forEach(s => {
+    csv += `"${s.employeeId}","${s.name}","${s.designation}"`;
+    let p=0,a=0,h=0;
+    for (let d=1; d<=daysInMonth; d++) {
+      const dateStr = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const st = ATTENDANCE[`${s.id}_${dateStr}`]||'--';
+      csv += ','+(st==='present'?'P':st==='absent'?'A':st==='half'?'H':st==='holiday'?'Hol':'');
+      if (st==='present') p++;
+      else if (st==='absent') a++;
+      else if (st==='half') h++;
+    }
+    csv += `,${p},${a},${h}\n`;
+  });
+  downloadFile('Attendance_'+monthVal+'.csv','text/csv',csv);
+  showToast('Attendance report exported','ok');
+}
+
+// ─── LEAVE MANAGEMENT ─────────────────────────────────────────────────
+function openAddLeave() {
+  document.getElementById('addLeaveModal').classList.add('open');
+}
+
+async function saveLeave() {
+  const staffId = +document.getElementById('leave-staff').value;
+  const type = document.getElementById('leave-type').value;
+  const from = document.getElementById('leave-from').value;
+  const to = document.getElementById('leave-to').value;
+  const reason = document.getElementById('leave-reason').value;
+  if (!staffId || !from || !to) { showToast('Fill all required fields','err'); return; }
+  const s = STAFF_LIST.find(x=>x.id===staffId);
+  const newLeave = {
+    id: Date.now(), staffId, staffName: s.name, designation: s.designation,
+    type, from, to, reason, status: 'pending',
+    createdAt: new Date().toISOString().split('T')[0]
+  };
+  LEAVES.push(newLeave);
+  LS.set('leaves', LEAVES);
+  await apiCall('saveLeave', { leave: newLeave });
+  closeModal('addLeaveModal');
+  renderLeaveRequests(); initOverview();
+  showToast('Leave request added','ok');
+}
+
+function renderLeaveRequests() {
+  const sf = document.getElementById('leaveStatusFilter')?.value||'all';
+  let list = [...LEAVES];
+  if (sf !== 'all') list = list.filter(l => l.status===sf);
+  const pendingCount = LEAVES.filter(l=>l.status==='pending').length;
+  const approvedCount = LEAVES.filter(l=>l.status==='approved').length;
+  if (document.getElementById('leavePendingCount')) {
+    document.getElementById('leavePendingCount').textContent = pendingCount;
+    document.getElementById('leaveApprovedCount').textContent = approvedCount;
+  }
+  document.getElementById('navLeaveCount').textContent = pendingCount;
+  const container = document.getElementById('leaveList');
+  if (!list.length) {
+    container.innerHTML = '<div style="text-align:center;padding:32px;color:var(--td)">No leave requests</div>';
+    return;
+  }
+  const typeClasses = { sick:'leave-type-sick', casual:'leave-type-casual', earned:'leave-type-earned', unpaid:'leave-type-unpaid' };
+  container.innerHTML = list.map(l => `
+    <div class="leave-card">
+      <div class="leave-card-info">
+        <div class="leave-card-title">
+          ${l.staffName}
+          <span class="leave-card-type ${typeClasses[l.type]||'leave-type-casual'}" style="margin-left:8px">${l.type.charAt(0).toUpperCase()+l.type.slice(1)} Leave</span>
+        </div>
+        <div class="leave-card-meta">
+          <span>${l.designation}</span><span>·</span>
+          <span>${l.from} to ${l.to}</span><span>·</span>
+          <span style="color:var(--td)">${l.reason||'No reason given'}</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <span class="badge ${l.status}">${l.status.charAt(0).toUpperCase()+l.status.slice(1)}</span>
+        ${l.status==='pending'?`
+          <button class="btn btn-green btn-sm" onclick="actionLeave(${l.id},'approved')">Approve</button>
+          <button class="btn btn-red btn-sm" onclick="actionLeave(${l.id},'rejected')">Reject</button>
+        `:''}
+        <button class="btn btn-red btn-sm" onclick="deleteLeave(${l.id})">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+async function actionLeave(id, status) {
+  const l = LEAVES.find(x => x.id===id);
+  if (!l) return;
+  l.status = status;
+  LS.set('leaves', LEAVES);
+  await apiCall('updateLeaveStatus', { id, status });
+  renderLeaveRequests(); initOverview();
+  showToast(`Leave ${status}: ${l.staffName}`,'ok');
+}
+
+function deleteLeave(id) {
+  LEAVES = LEAVES.filter(l => l.id !== id);
+  LS.set('leaves', LEAVES);
+  renderLeaveRequests(); initOverview();
+  showToast('Leave request removed','ok');
+}
+
+function approveAllLeaves() {
+  const pending = LEAVES.filter(l => l.status==='pending');
+  if (!pending.length) { showToast('No pending leaves','info'); return; }
+  pending.forEach(l => { l.status='approved'; apiCall('updateLeaveStatus',{id:l.id,status:'approved'}); });
+  LS.set('leaves', LEAVES);
+  renderLeaveRequests(); initOverview();
+  showToast('All leaves approved','ok');
+}
+
+// ─── APPROVALS ────────────────────────────────────────────────────────
+function renderPendingApprovals() {
+  const container = document.getElementById('approvalsList');
+  document.getElementById('navApprCount').textContent = PENDING_APPROVALS.length;
+  document.getElementById('ovAppCount').textContent = PENDING_APPROVALS.length+' awaiting';
+  if (!PENDING_APPROVALS.length) {
+    container.innerHTML = `<div style="text-align:center;padding:48px;color:var(--td)">
+      <div style="font-size:2.5rem;margin-bottom:12px">✓</div>
+      <div style="font-weight:600;color:#fff">No pending approvals</div>
+      <div style="font-size:.74rem;margin-top:6px">All registrations reviewed</div>
+    </div>`;
+    return;
+  }
+  container.innerHTML = PENDING_APPROVALS.map(p => `
+    <div class="approval-card">
+      <div style="flex:1">
+        <div class="approval-name">${p.name}</div>
+        <div class="approval-meta">
+          <span>${p.email}</span><span>·</span>
+          <span>${p.phone||'—'}</span><span>·</span>
+          <span>${p.designation}, ${p.department}</span><span>·</span>
+          <span style="color:var(--td)">${p.registeredAt||'—'}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:7px;flex-shrink:0">
+        <button class="btn btn-green btn-sm" onclick="approveStaff(${p.id})">
+          <svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8"/></svg>Approve
+        </button>
+        <button class="btn btn-red btn-sm" onclick="rejectStaff(${p.id})">
+          <svg viewBox="0 0 16 16"><path d="M2 2l12 12M14 2 2 14"/></svg>Reject
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="viewApprovalDetail(${p.id})">Details</button>
+      </div>
+    </div>`).join('');
+}
+
+async function approveStaff(id) {
+  const p = PENDING_APPROVALS.find(x => x.id===id);
+  if (!p) return;
+  showToast('Approving '+p.name+'…','info');
+  await delay(400);
+  const empId = 'FA-'+new Date().getFullYear()+'-'+String(STAFF_LIST.length+1).padStart(3,'0');
+  const newStaff = {
+    id: Date.now(),
+    employeeId: empId,
+    name: p.name, designation: p.designation, department: p.department,
+    email: p.email, phone: p.phone||'',
+    joinDate: new Date().toISOString().split('T')[0],
+    basic: 15000, bank:'—', bankAcc:'—', ifsc:'—',
+    pfNo:'—', esiNo:'—', uan:'—', pan:'—', addr:'—',
+    status: 'active'
+  };
+  const res = await saveStaffDB(newStaff);
+  if (res.success && res.id) newStaff.id = res.id;
+  STAFF_LIST.push(newStaff);
+
+  // Approve in DB
+  await apiCall('approveRegistration', { approvalId: id, staffData: newStaff });
+
+  PENDING_APPROVALS.splice(PENDING_APPROVALS.findIndex(x=>x.id===id), 1);
+  LS.set('approvals', PENDING_APPROVALS);
+  initOverview(); renderPendingApprovals(); renderStaffTable(); populateSalaryStaffDropdown();
+  document.getElementById('navStaffCount').textContent = STAFF_LIST.length;
+  showToast('✓ '+p.name+' approved — '+empId,'ok');
+}
+
+async function rejectStaff(id) {
+  const p = PENDING_APPROVALS.find(x => x.id===id);
+  if (!p) return;
+  openConfirm('Reject Application', `Reject ${p.name}'s registration?`, 'err', async () => {
+    await apiCall('rejectRegistration', { approvalId: id });
+    PENDING_APPROVALS.splice(PENDING_APPROVALS.findIndex(x=>x.id===id), 1);
+    LS.set('approvals', PENDING_APPROVALS);
+    initOverview(); renderPendingApprovals();
+    showToast(p.name+' rejected','ok');
+  });
+}
+
+function approveAllPending() {
+  if (!PENDING_APPROVALS.length) { showToast('No pending approvals','info'); return; }
+  const ids = [...PENDING_APPROVALS.map(p=>p.id)];
+  ids.forEach(id => approveStaff(id));
+}
+
+function rejectAllPending() {
+  if (!PENDING_APPROVALS.length) { showToast('No pending approvals','info'); return; }
+  openConfirm('Reject All', `Reject all ${PENDING_APPROVALS.length} pending?`, 'err', async () => {
+    for (const p of PENDING_APPROVALS) await apiCall('rejectRegistration', { approvalId: p.id });
+    PENDING_APPROVALS.length = 0;
+    LS.set('approvals', PENDING_APPROVALS);
+    initOverview(); renderPendingApprovals();
+    showToast('All rejected','ok');
+  });
+}
+
+function viewApprovalDetail(id) {
+  const p = PENDING_APPROVALS.find(x => x.id===id);
+  if (!p) return;
+  document.getElementById('staffDetailContent').innerHTML = `
+    <div class="grid-2" style="gap:10px">
+      <div><div class="lbl">Full Name</div><div style="color:#fff;font-weight:600">${p.name}</div></div>
+      <div><div class="lbl">Email</div><div style="color:var(--tm)">${p.email}</div></div>
+      <div><div class="lbl">Phone</div><div style="color:var(--tm)">${p.phone||'—'}</div></div>
+      <div><div class="lbl">Designation</div><div style="color:var(--tm)">${p.designation}</div></div>
+      <div><div class="lbl">Department</div><div style="color:var(--tm)">${p.department}</div></div>
+      <div><div class="lbl">Registered</div><div style="color:var(--td);font-size:.78rem">${p.registeredAt||'—'}</div></div>
+    </div>
+    <div class="hdiv"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-green btn-sm" onclick="approveStaff(${p.id});closeModal('staffDetailModal')">Approve & Add Staff</button>
+      <button class="btn btn-red btn-sm" onclick="rejectStaff(${p.id});closeModal('staffDetailModal')">Reject Request</button>
+    </div>`;
+  document.getElementById('detailSalaryBtn').style.display = 'none';
+  document.getElementById('detailEditBtn').style.display = 'none';
+  document.getElementById('detailArchiveBtn').style.display = 'none';
+  document.getElementById('staffDetailModal').classList.add('open');
+}
+
+// ─── LOANS ────────────────────────────────────────────────────────────
+function openAddLoan() {
+  document.getElementById('addLoanModal').classList.add('open');
+}
+
+async function saveLoan() {
+  const staffId = +document.getElementById('loan-staff').value;
+  const type = document.getElementById('loan-type').value;
+  const amount = +document.getElementById('loan-amount').value;
+  const date = document.getElementById('loan-date').value;
+  const emi = +document.getElementById('loan-emi').value;
+  const notes = document.getElementById('loan-notes').value;
+  if (!staffId || !amount) { showToast('Fill required fields','err'); return; }
+  const s = STAFF_LIST.find(x=>x.id===staffId);
+  const newLoan = { id:Date.now(), staffId, staffName:s.name, type, amount, balance:amount, date, emi, notes, status:'active' };
+  LOANS.push(newLoan);
+  LS.set('loans', LOANS);
+  await apiCall('saveLoan', { loan: newLoan });
+  closeModal('addLoanModal');
+  renderLoans();
+  showToast('Loan issued to '+s.name,'ok');
+}
+
+function renderLoans() {
+  const outstanding = LOANS.filter(l=>l.status==='active').reduce((s,l)=>s+Number(l.balance),0);
+  const recovered = LOANS.reduce((s,l)=>s+(Number(l.amount)-Number(l.balance)),0);
+  const holders = [...new Set(LOANS.filter(l=>l.status==='active').map(l=>l.staffId))].length;
+  if (document.getElementById('loanOutstanding')) {
+    document.getElementById('loanOutstanding').textContent = fmt(outstanding);
+    document.getElementById('loanRecovered').textContent = fmt(recovered);
+    document.getElementById('loanCount').textContent = holders;
+  }
+  const body = document.getElementById('loanTblBody');
+  if (!body) return;
+  if (!LOANS.length) {
+    body.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--td)">No loan records</td></tr>';
+    return;
+  }
+  body.innerHTML = LOANS.map(l => `<tr>
+    <td class="bold">${l.staffName}</td>
+    <td><span class="badge ${l.type==='advance'?'pending':'new'}">${l.type==='advance'?'Advance':'Loan'}</span></td>
+    <td class="mono">₹${fmt(l.amount)}</td>
+    <td class="mono">${l.date||'—'}</td>
+    <td class="mono" style="color:var(--red2)">₹${fmt(l.balance)}</td>
+    <td class="mono">₹${fmt(l.emi)}/mo</td>
+    <td><span class="badge ${l.status==='active'?'pending':'paid'}">${l.status==='active'?'Active':'Cleared'}</span></td>
+    <td style="display:flex;gap:5px">
+      ${l.status==='active'?`<button class="btn btn-green btn-sm" onclick="recordEMI(${l.id})">EMI Paid</button>`:''}
+      <button class="btn btn-red btn-sm" onclick="deleteLoan(${l.id})">✕</button>
+    </td>
+  </tr>`).join('');
+}
+
+function recordEMI(id) {
+  const l = LOANS.find(x=>x.id===id);
+  if (!l) return;
+  l.balance = Math.max(0, Number(l.balance)-Number(l.emi));
+  if (l.balance === 0) l.status = 'cleared';
+  LS.set('loans', LOANS);
+  renderLoans();
+  showToast('EMI recorded for '+l.staffName,'ok');
+}
+
+function deleteLoan(id) {
+  openConfirm('Delete Loan Record','Delete this loan record?','err',()=>{
+    LOANS = LOANS.filter(l=>l.id!==id);
+    LS.set('loans',LOANS);
+    renderLoans();
+    showToast('Loan record deleted','ok');
+  });
+}
+
+// ─── PERFORMANCE ─────────────────────────────────────────────────────
+function openAddReview() {
+  showToast('Review module — configure in DB settings','info');
+}
+
+function renderPerformance() {
+  const chart = document.getElementById('perfChart');
+  if (!chart) return;
+  if (!STAFF_LIST.length) {
+    chart.innerHTML = '<div style="text-align:center;padding:24px;color:var(--td)">No staff data</div>';
+    return;
+  }
+  const scores = STAFF_LIST.filter(s=>s.status==='active').map(s => {
+    const recs = SALARY_RECORDS.filter(r=>r.staffId===s.id);
+    const attScore = recs.length ? Math.min(100, Math.round((recs.reduce((sum,r)=>sum+Number(r.days),0)/Math.max(1,recs.reduce((sum,r)=>sum+Number(r.tot),0)))*100)) : 75;
+    return { name: s.name.split(' ')[0], score: attScore };
+  });
+  const max = Math.max(...scores.map(s=>s.score), 1);
+  chart.innerHTML = scores.map(s => `
+    <div class="chart-bar-row">
+      <div class="chart-bar-label">${s.name}</div>
+      <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${(s.score/max*100).toFixed(1)}%;background:${s.score>=90?'var(--green2)':s.score>=70?'var(--gold2)':'var(--red2)'}"></div></div>
+      <div class="chart-bar-val">${s.score}%</div>
+    </div>`).join('');
+  
+  const reviewList = document.getElementById('reviewList');
+  if (reviewList) {
+    if (!REVIEWS.length) {
+      reviewList.innerHTML = '<div style="color:var(--td);font-size:.76rem;padding:12px 0">No reviews added yet. Reviews are synced from the database.</div>';
+    } else {
+      reviewList.innerHTML = REVIEWS.slice(0,5).map(r=>`
+        <div class="slip-hist-item">
+          <span style="color:#fff;font-weight:500">${r.staffName}</span>
+          <span class="badge ${r.rating>=4?'paid':r.rating>=3?'pending':'hold'}">${r.rating}/5</span>
+          <span style="color:var(--td);font-size:.68rem">${r.period||'—'}</span>
+        </div>`).join('');
+    }
+  }
+}
+
+// ─── ANALYTICS ────────────────────────────────────────────────────────
+function renderReports() {
+  const month = document.getElementById('ovMonthSel')?.value || 'June 2026';
+  const recs = SALARY_RECORDS.filter(r => r.month===month);
+
+  // Payroll by staff
+  const maxGross = Math.max(...recs.map(r=>Number(r.gross)), 1);
+  document.getElementById('payrollChart').innerHTML = recs.length
+    ? recs.map(r=>`<div class="chart-bar-row">
+        <div class="chart-bar-label">${r.staffName.split(' ')[0]}</div>
+        <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${(Number(r.gross)/maxGross*100).toFixed(1)}%;background:linear-gradient(90deg,var(--gold),var(--gold2))"></div></div>
+        <div class="chart-bar-val">₹${fmt(r.gross)}</div>
+      </div>`).join('')
+    : '<div style="text-align:center;padding:24px;color:var(--td);font-size:.78rem">No data for selected month</div>';
+
+  // Dept distribution
+  const depts = {};
+  STAFF_LIST.filter(s=>s.status==='active').forEach(s => { depts[s.department]=(depts[s.department]||0)+1; });
+  const maxDept = Math.max(...Object.values(depts), 1);
+  const deptColors = { Kitchen:'#ffb74d', Service:'var(--blue2)', Management:'var(--violet2)', Housekeeping:'var(--teal2)', Security:'var(--red2)' };
+  document.getElementById('deptChart').innerHTML = Object.entries(depts).map(([d,c])=>`
+    <div class="chart-bar-row">
+      <div class="chart-bar-label">${d}</div>
+      <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${(c/maxDept*100).toFixed(1)}%;background:${deptColors[d]||'var(--gold)'}"></div></div>
+      <div class="chart-bar-val">${c} staff</div>
+    </div>`).join('') || '<div style="text-align:center;padding:24px;color:var(--td);font-size:.78rem">No staff data</div>';
+
+  // Monthly trend
+  const months = ['March 2026','April 2026','May 2026','June 2026'];
+  const monthly = months.map(m => ({ m, v: SALARY_RECORDS.filter(r=>r.month===m).reduce((s,r)=>s+Number(r.gross),0) }));
+  const maxM = Math.max(...monthly.map(x=>x.v), 1);
+  document.getElementById('trendChart').innerHTML = monthly.map(({m,v})=>`
+    <div class="chart-bar-row">
+      <div class="chart-bar-label">${m.split(' ')[0]}</div>
+      <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${(v/maxM*100).toFixed(1)}%;background:linear-gradient(90deg,var(--teal),var(--teal2))"></div></div>
+      <div class="chart-bar-val">₹${fmt(v)}</div>
+    </div>`).join('');
+
+  // Deductions breakdown
+  const ded = recs.reduce((acc,r)=>{
+    acc.pf += Number(r.pf)+Number(r.pfEmp);
+    acc.esi += Number(r.esi)+Number(r.esiEmp||0);
+    acc.tds += Number(r.tds);
+    acc.adv += Number(r.adv);
+    acc.lwp += Number(r.lwp);
+    return acc;
+  }, {pf:0,esi:0,tds:0,adv:0,lwp:0});
+  const maxDed = Math.max(...Object.values(ded), 1);
+  const dedColors = { pf:'#7986cb', esi:'var(--teal2)', tds:'var(--red2)', adv:'#ffb74d', lwp:'#f48fb1' };
+  const dedLabels = { pf:'Provident Fund', esi:'ESI', tds:'TDS', adv:'Advance', lwp:'LWP' };
+  document.getElementById('dedChart').innerHTML = Object.entries(ded).map(([k,v])=>`
+    <div class="chart-bar-row">
+      <div class="chart-bar-label">${dedLabels[k]}</div>
+      <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${(v/maxDed*100).toFixed(1)}%;background:${dedColors[k]}"></div></div>
+      <div class="chart-bar-val">₹${fmt(v)}</div>
+    </div>`).join('');
+}
+
+// ─── ARCHIVE ──────────────────────────────────────────────────────────
+function updateArchiveStats() {
+  const totalPaid = ARCHIVED_SALARY.reduce((s,r)=>s+netPay(r),0);
+  const totalPF = ARCHIVED_SALARY.reduce((s,r)=>s+Number(r.pf)+Number(r.pfEmp),0);
+  const avgTenure = ARCHIVED_STAFF.length ? (() => {
+    const avg = ARCHIVED_STAFF.reduce((s,st)=>{
+      if (!st.joinDate || !st.exitDate) return s;
+      const months = Math.round((new Date(st.exitDate)-new Date(st.joinDate))/(1000*60*60*24*30));
+      return s+months;
+    },0) / ARCHIVED_STAFF.length;
+    return Math.round(avg);
+  })() : 0;
+
+  if (document.getElementById('archExCount')) {
+    document.getElementById('archExCount').textContent = ARCHIVED_STAFF.length;
+    document.getElementById('archTotalPaid').textContent = fmt(totalPaid);
+    document.getElementById('archTotalPF').textContent = fmt(totalPF);
+    document.getElementById('archAvgTenure').textContent = avgTenure+' mo';
+    document.getElementById('archiveExCount').textContent = ARCHIVED_STAFF.length+' former employees';
+  }
+}
+
+function renderArchiveTable() {
+  const q = (document.getElementById('archSearch')?.value||'').toLowerCase();
+  const df = document.getElementById('archDeptFilter')?.value||'all';
+  let list = [...ARCHIVED_STAFF];
+  if (q) list = list.filter(s => s.name.toLowerCase().includes(q) || (s.employeeId||'').toLowerCase().includes(q));
+  if (df !== 'all') list = list.filter(s => s.department===df);
+
+  updateArchiveStats();
+
+  // Populate archive staff filter
+  const archFilter = document.getElementById('archStaffFilter');
+  if (archFilter) {
+    const cur = archFilter.value;
+    archFilter.innerHTML = '<option value="all">All Ex-Employees</option>';
+    ARCHIVED_STAFF.forEach(s => { archFilter.innerHTML += `<option value="${s.id}">${s.name}</option>`; });
+    if (cur) archFilter.value = cur;
+  }
+
+  const body = document.getElementById('archiveTblBody');
+  if (!list.length) {
+    body.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--td)">No archived employees</td></tr>';
+    return;
+  }
+  body.innerHTML = list.map(s => {
+    const salRecs = ARCHIVED_SALARY.filter(r=>r.staffId===s.id);
+    const totalPaid = salRecs.reduce((sum,r)=>sum+netPay(r),0);
+    const totalPF = salRecs.reduce((sum,r)=>sum+Number(r.pf)+Number(r.pfEmp),0);
+    return `<tr>
+      <td class="mono" style="color:#bdc3c7">${s.employeeId||'—'}</td>
+      <td class="bold" style="color:rgba(255,255,255,0.75)">${s.name}</td>
+      <td style="color:var(--tm)">${s.designation}</td>
+      <td>${s.department}</td>
+      <td class="mono" style="font-size:.7rem">${s.joinDate||'—'}</td>
+      <td class="mono" style="font-size:.7rem;color:var(--red2)">${s.exitDate||'—'}</td>
+      <td><span style="font-size:.68rem;color:var(--td)">${s.exitReason||'—'}</span></td>
+      <td class="mono" style="color:var(--green2)">₹${fmt(totalPaid)}</td>
+      <td class="mono" style="color:#7986cb">₹${fmt(totalPF)}</td>
+      <td><span class="badge archived">Archived</span></td>
+      <td style="display:flex;gap:5px">
+        <button class="btn btn-ghost btn-sm" onclick="viewArchivedEmployee(${s.id})">View</button>
+        <button class="btn btn-green btn-sm" onclick="reactivateEmployee(${s.id})">Reactivate</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderArchivePayments() {
+  const sf = document.getElementById('archStaffFilter')?.value||'all';
+  let list = [...ARCHIVED_SALARY];
+  if (sf !== 'all') list = list.filter(r => r.staffId===+sf);
+  const body = document.getElementById('archivePayTblBody');
+  if (!list.length) {
+    body.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:28px;color:var(--td)">No payment records</td></tr>';
+    return;
+  }
+  body.innerHTML = list.map(r => {
+    const n = netPay(r);
+    return `<tr>
+      <td class="bold" style="color:rgba(255,255,255,0.7)">${r.staffName}</td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:.7rem;color:var(--td)">${r.month}</span></td>
+      <td class="mono">₹${fmt(r.gross)}</td>
+      <td class="mono" style="color:#7986cb">₹${fmt(r.pf)}</td>
+      <td class="mono" style="color:rgba(121,134,203,0.6)">₹${fmt(r.pfEmp)}</td>
+      <td class="mono" style="color:var(--teal2)">₹${fmt(r.esi)}</td>
+      <td class="mono" style="color:var(--red2)">₹${fmt(r.tds)}</td>
+      <td class="mono" style="color:var(--green2);font-weight:700">₹${fmt(n)}</td>
+      <td><span class="badge ${r.status}">${r.status==='paid'?'✓ Paid':'Pending'}</span></td>
+      <td><button class="btn btn-ghost btn-sm" onclick="openArchivedSlip(${r.id})">Slip</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function viewArchivedEmployee(id) {
+  const s = ARCHIVED_STAFF.find(x=>x.id===id);
+  if (!s) return;
+  const recs = ARCHIVED_SALARY.filter(r=>r.staffId===id);
+  const totalPaid = recs.reduce((sum,r)=>sum+netPay(r),0);
+  const totalPF = recs.reduce((sum,r)=>sum+Number(r.pf)+Number(r.pfEmp),0);
+  document.getElementById('archiveDetailContent').innerHTML = `
+    <div class="archive-header" style="margin-bottom:16px">
+      <div class="archive-header-icon"><svg viewBox="0 0 22 22"><path d="M11 2C11 2 5 7 5 12c0 3.3 2.7 6 6 6s6-2.7 6-6c0-5-6-10-6-10z" stroke="#95a5a6" fill="none" stroke-width="1.8"/></svg></div>
+      <div>
+        <div class="archive-header-title" style="font-size:.95rem">${s.name}</div>
+        <div class="archive-header-sub">${s.designation} · ${s.department} · ${s.employeeId||'—'}</div>
+      </div>
+    </div>
+    <div class="grid-2" style="gap:10px;margin-bottom:16px">
+      <div class="sc"><div class="sc-lbl">Total Salary Paid</div><div class="sc-val" style="font-size:1.2rem"><span class="cur" style="color:var(--green2)">₹</span><span style="color:var(--green2)">${fmt(totalPaid)}</span></div></div>
+      <div class="sc"><div class="sc-lbl">Total PF Contributed</div><div class="sc-val" style="font-size:1.2rem"><span class="cur">₹</span><span>${fmt(totalPF)}</span></div></div>
+      <div><div class="lbl">Join Date</div><div class="mono">${s.joinDate||'—'}</div></div>
+      <div><div class="lbl">Exit Date</div><div class="mono" style="color:var(--red2)">${s.exitDate||'—'}</div></div>
+      <div><div class="lbl">Exit Reason</div><div style="color:var(--tm)">${s.exitReason||'—'}</div></div>
+      <div><div class="lbl">Salary Records</div><div style="color:#fff;font-weight:600">${recs.length} months</div></div>
+      <div><div class="lbl">Bank</div><div style="color:var(--tm);font-size:.8rem">${s.bank||'—'} — ${s.bankAcc||'—'}</div></div>
+      <div><div class="lbl">PAN</div><div class="mono" style="font-size:.76rem">${s.pan||'—'}</div></div>
+    </div>
+    <div class="hdiv"></div>
+    <div style="font-size:.72rem;font-weight:600;color:var(--td);margin-bottom:8px;letter-spacing:.1em;text-transform:uppercase">Payment History (last 6)</div>
+    ${recs.slice(-6).reverse().map(r=>`
+      <div class="slip-hist-item">
+        <span style="color:var(--gold2)">${r.month}</span>
+        <span>₹${fmt(netPay(r))}</span>
+        <span class="badge ${r.status}" style="font-size:.6rem">${r.status}</span>
+        <button class="btn btn-ghost btn-sm" style="padding:2px 8px" onclick="openArchivedSlip(${r.id})">Slip</button>
+      </div>`).join('')}`;
+  document.getElementById('archiveSlipsBtn').onclick = () => {
+    closeModal('archiveDetailModal');
+    document.getElementById('archStaffFilter').value = id;
+    renderArchivePayments();
+  };
+  document.getElementById('archiveDetailModal').classList.add('open');
+}
+
+function openArchivedSlip(id) {
+  const rec = ARCHIVED_SALARY.find(r => r.id===id);
+  if (!rec) return;
+  const staff = ARCHIVED_STAFF.find(s => s.id===rec.staffId) || {
+    name:rec.staffName, designation:rec.designation, employeeId:'—',
+    pfNo:'—', esiNo:'—', uan:'—', bank:'—', bankAcc:'—', pan:'—', ifsc:'—'
+  };
+  currentSlipRecord = rec;
+  currentSlipStaff = staff;
+  const ded = Number(rec.pf)+Number(rec.esi)+Number(rec.tds)+Number(rec.adv)+Number(rec.other||0)+Number(rec.lwp);
+  const n = netPay(rec);
+  document.getElementById('slipPreview').innerHTML = buildSlipHTML(rec, staff, ded, n);
+  document.getElementById('slipMarkPaidBtn').style.display = 'none';
+  document.getElementById('slipDeleteBtn').style.display = 'none';
+  document.getElementById('slipModal').classList.add('open');
+}
+
+function reactivateEmployee(id) {
+  const s = ARCHIVED_STAFF.find(x=>x.id===id);
+  if (!s) return;
+  openConfirm('Reactivate Employee', `Reactivate ${s.name}? They will be restored as an active staff member.`, 'ok', async () => {
+    s.status = 'active';
+    delete s.exitDate;
+    delete s.exitReason;
+    await saveStaffDB(s);
+    STAFF_LIST.push(s);
+    ARCHIVED_STAFF = ARCHIVED_STAFF.filter(x=>x.id!==id);
+    // Restore salary records
+    const staffSalary = ARCHIVED_SALARY.filter(r=>r.staffId===id);
+    SALARY_RECORDS.push(...staffSalary);
+    ARCHIVED_SALARY = ARCHIVED_SALARY.filter(r=>r.staffId!==id);
+    LS.set('archivedStaff', ARCHIVED_STAFF);
+    LS.set('archivedSalary', ARCHIVED_SALARY);
+    renderStaffTable(); initOverview(); populateSalaryStaffDropdown();
+    renderArchiveTable(); renderArchivePayments(); updateArchiveStats();
+    showToast(s.name+' reactivated','ok');
+  });
+}
+
+function exportArchivedData() {
+  const data = { exportedAt: new Date().toISOString(), exStaff: ARCHIVED_STAFF, paymentsHistory: ARCHIVED_SALARY };
+  downloadFile('FusionAngul_Archive_'+new Date().toISOString().split('T')[0]+'.json','application/json',JSON.stringify(data,null,2));
+  showToast('Archive exported','ok');
+}
+
+// ─── SALARY SLIP ──────────────────────────────────────────────────────
+function openSlipById(id) {
+  const rec = SALARY_RECORDS.find(r => r.id===id);
+  if (!rec) return;
+  const staff = STAFF_LIST.find(s => s.id===rec.staffId) || {
+    name:rec.staffName, designation:rec.designation, employeeId:'—',
+    pfNo:'—', esiNo:'—', uan:'—', bank:'—', bankAcc:'—', pan:'—', ifsc:'—'
+  };
+  currentSlipRecord = rec;
+  currentSlipStaff = staff;
+  const ded = Number(rec.pf)+Number(rec.esi)+Number(rec.tds)+Number(rec.adv)+Number(rec.other||0)+Number(rec.lwp);
+  const n = netPay(rec);
+  document.getElementById('slipPreview').innerHTML = buildSlipHTML(rec, staff, ded, n);
+  document.getElementById('slipMarkPaidBtn').style.display = rec.status==='pending' ? 'inline-flex' : 'none';
+  document.getElementById('slipDeleteBtn').style.display = 'inline-flex';
+  document.getElementById('slipModal').classList.add('open');
+}
+
+function buildSlipHTML(r, s, ded, n) {
+  const basic=Math.round(Number(r.gross)*0.6), hra=Math.round(Number(r.gross)*0.2);
+  const med=Math.round(Number(r.gross)*0.05), conv=Math.round(Number(r.gross)*0.08);
+  const spec=Number(r.gross)-basic-hra-med-conv;
+  return `
+  <div class="sp-head">
+    <div class="sp-logo">🔥 ${SETTINGS.restaurantName||'Fusion Angul'} Restaurant</div>
+    <div class="sp-logo-sub">${SETTINGS.location||'Angul, Odisha'} · Staff Salary Slip</div>
+    <div class="sp-month">SALARY SLIP — ${(r.month||'').toUpperCase()}</div>
+  </div>
+  <div class="sp-grid">
+    <div class="sp-kv"><label>Employee Name</label><span>${s.name}</span></div>
+    <div class="sp-kv"><label>Employee ID</label><span>${s.employeeId||'—'}</span></div>
+    <div class="sp-kv"><label>Designation</label><span>${s.designation}</span></div>
+    <div class="sp-kv"><label>PF Number</label><span>${s.pfNo||'—'}</span></div>
+    <div class="sp-kv"><label>ESI Number</label><span>${s.esiNo||'—'}</span></div>
+    <div class="sp-kv"><label>UAN</label><span>${s.uan||'—'}</span></div>
+    <div class="sp-kv"><label>Bank Account</label><span>${s.bank||'—'} — ${s.bankAcc||'—'}</span></div>
+    <div class="sp-kv"><label>Days Worked</label><span>${r.days}/${r.tot}</span></div>
+  </div>
+  <table class="sp-table">
+    <tr><th>Earnings</th><th style="text-align:right">₹</th><th>Deductions</th><th style="text-align:right">₹</th></tr>
+    <tr><td>Basic (60%)</td><td class="amt earn">${fmt(basic)}</td><td>PF Employee (12%)</td><td class="amt dedt">${fmt(r.pf)}</td></tr>
+    <tr><td>HRA (20%)</td><td class="amt earn">${fmt(hra)}</td><td>PF Employer (12%)</td><td class="amt" style="color:#888">${fmt(r.pfEmp)}</td></tr>
+    <tr><td>Medical (5%)</td><td class="amt earn">${fmt(med)}</td><td>ESI Employee (0.75%)</td><td class="amt dedt">${fmt(r.esi)}</td></tr>
+    <tr><td>Conveyance (8%)</td><td class="amt earn">${fmt(conv)}</td><td>ESI Employer (3.25%)</td><td class="amt" style="color:#888">${fmt(r.esiEmp||0)}</td></tr>
+    <tr><td>Special Allow.</td><td class="amt earn">${fmt(spec)}</td><td>TDS</td><td class="amt dedt">${fmt(r.tds)}</td></tr>
+    <tr><td></td><td></td><td>Advance</td><td class="amt dedt">${fmt(r.adv)}</td></tr>
+    <tr><td></td><td></td><td>LWP</td><td class="amt dedt">${fmt(r.lwp)}</td></tr>
+    <tr class="tr"><td><b>Gross</b></td><td class="amt"><b>${fmt(r.gross)}</b></td><td><b>Total Deductions</b></td><td class="amt dedt"><b>${fmt(ded)}</b></td></tr>
+  </table>
+  <div class="sp-pf">
+    <div class="sp-pf-s"><label>PF Details</label>
+      <div class="sp-pf-r"><span>Employee (12%):</span><span>₹${fmt(r.pf)}</span></div>
+      <div class="sp-pf-r"><span>Employer (12%):</span><span>₹${fmt(r.pfEmp)}</span></div>
+      <div class="sp-pf-r t"><span>Total PF:</span><span>₹${fmt(Number(r.pf)+Number(r.pfEmp))}</span></div>
+    </div>
+    <div class="sp-pf-s"><label>ESI Details</label>
+      <div class="sp-pf-r"><span>Employee (0.75%):</span><span>₹${fmt(r.esi)}</span></div>
+      <div class="sp-pf-r"><span>Employer (3.25%):</span><span>₹${fmt(r.esiEmp||0)}</span></div>
+      <div class="sp-pf-r t"><span>TDS:</span><span>₹${fmt(r.tds)}</span></div>
+    </div>
+  </div>
+  <div class="sp-net">
+    <div class="sp-net-l">
+      <div>NET TAKE-HOME SALARY</div>
+      <div>${r.month} · ${s.bank||'—'} — ${s.bankAcc||'—'}</div>
+    </div>
+    <div class="sp-net-r">₹${fmt(n)}</div>
+  </div>
+  <div class="sp-footer">
+    ${s.name} · ${s.employeeId||'—'} · PAN: ${s.pan||'—'}<br>
+    Generated: ${new Date().toLocaleDateString('en-IN')} · Computer generated — no signature required<br>
+    ${SETTINGS.restaurantName||'Fusion Angul'} Restaurant, ${SETTINGS.location||'Angul, Odisha'}
+  </div>`;
+}
+
+function markSlipAsPaid() {
+  if (!currentSlipRecord) return;
+  markPaid(currentSlipRecord.id);
+  closeModal('slipModal');
+}
+
+function deleteSlipRecord() {
+  if (!currentSlipRecord) return;
+  openConfirm('Delete Slip','Delete this salary record permanently?','err', () => {
+    SALARY_RECORDS = SALARY_RECORDS.filter(r => r.id !== currentSlipRecord.id);
+    deleteFromDB('salary_records', currentSlipRecord.id);
+    closeModal('slipModal');
+    renderSalaryHistory(); initOverview(); renderOvTable();
+    showToast('Salary record deleted','ok');
+  });
+}
+
+// ─── PDF DOWNLOAD ─────────────────────────────────────────────────────
+async function downloadSlipPDF() {
+  const r = currentSlipRecord, s = currentSlipStaff;
+  if (!r || !s) return;
+  const ded = Number(r.pf)+Number(r.esi)+Number(r.tds)+Number(r.adv)+Number(r.other||0)+Number(r.lwp);
+  const n = netPay(r);
+  const basic=Math.round(Number(r.gross)*0.6), hra=Math.round(Number(r.gross)*0.2);
+  const med=Math.round(Number(r.gross)*0.05), conv=Math.round(Number(r.gross)*0.08), spec=Number(r.gross)-basic-hra-med-conv;
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+  const W=210;
+  doc.setFillColor(248,243,236); doc.rect(0,0,W,297,'F');
+  doc.setFillColor(192,57,43); doc.rect(0,0,W,42,'F');
+  doc.setFontSize(15); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+  doc.text((SETTINGS.restaurantName||'Fusion Angul').toUpperCase()+' RESTAURANT',14,18);
+  doc.setFontSize(8); doc.setFont('helvetica','normal');
+  doc.text((SETTINGS.location||'Angul, Odisha')+' · Salary Slip',14,26);
+  doc.setFontSize(11); doc.setFont('helvetica','bold');
+  doc.text('SALARY SLIP — '+(r.month||'').toUpperCase(),14,36);
+  doc.setFillColor(255,255,255); doc.roundedRect(12,50,W-24,52,3,3,'F');
+  const einfo = [[s.name,s.employeeId||'—'],[s.designation,s.uan||'—'],[s.pfNo||'—',s.esiNo||'—'],['Bank: '+(s.bank||'—')+' — '+(s.bankAcc||'—'),r.days+'/'+r.tot+' Days']];
+  const eilbls = [['Employee Name','Employee ID'],['Designation','UAN'],['PF Number','ESI Number'],['Bank Account','Attendance']];
+  einfo.forEach(([a,b],i) => {
+    const y = 60+i*9.5;
+    doc.setFontSize(7.5); doc.setFont('helvetica','normal'); doc.setTextColor(150,130,110);
+    doc.text(eilbls[i][0]+':',16,y); doc.text(eilbls[i][1]+':',108,y);
+    doc.setFont('helvetica','bold'); doc.setTextColor(25,15,5);
+    doc.text(a,50,y); doc.text(b,142,y);
+  });
+  const tY=112;
+  doc.setFillColor(35,25,15); doc.rect(12,tY,W-24,8,'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(8); doc.setFont('helvetica','bold');
+  doc.text('Earnings',16,tY+5.5); doc.text('Amt (₹)',98,tY+5.5); doc.text('Deductions',110,tY+5.5); doc.text('Amt (₹)',W-14,tY+5.5,{align:'right'});
+  const er = [['Basic (60%)',basic],['HRA (20%)',hra],['Medical (5%)',med],['Conveyance (8%)',conv],['Special Allow.',spec]];
+  const dr = [['PF Employee (12%)',r.pf],['PF Employer (12%)',r.pfEmp||0],['ESI Employee (0.75%)',r.esi],['ESI Employer (3.25%)',r.esiEmp||0],['TDS',r.tds],['Advance',r.adv],['LWP',r.lwp]];
+  for (let i=0; i<Math.max(er.length,dr.length); i++) {
+    const ry=tY+8+i*8.5;
+    doc.setFillColor(i%2===0?255:251,i%2===0?255:251,i%2===0?255:247);
+    doc.rect(12,ry,W-24,8.5,'F');
+    if (er[i]) { doc.setFontSize(7.5); doc.setFont('helvetica','normal'); doc.setTextColor(30,60,30); doc.text(er[i][0],16,ry+5.8); doc.setFont('helvetica','bold'); doc.text(fmt(er[i][1]),100,ry+5.8,{align:'right'}); }
+    if (dr[i]) { doc.setFont('helvetica','normal'); doc.setTextColor(60,20,20); doc.text(String(dr[i][0]),110,ry+5.8); doc.setFont('helvetica','bold'); doc.setTextColor(dr[i][1]>0?170:80,30,30); doc.text(fmt(dr[i][1]),W-14,ry+5.8,{align:'right'}); }
+  }
+  const ty2=tY+8+Math.max(er.length,dr.length)*8.5;
+  doc.setFillColor(235,220,200); doc.rect(12,ty2,W-24,9,'F');
+  doc.setFont('helvetica','bold'); doc.setTextColor(70,40,10);
+  doc.text('GROSS: ₹'+fmt(r.gross),16,ty2+6); doc.setTextColor(170,35,15);
+  doc.text('TOTAL DEDUCTIONS: ₹'+fmt(ded),W-14,ty2+6,{align:'right'});
+  const nY=ty2+16;
+  doc.setFillColor(192,57,43); doc.roundedRect(12,nY,W-24,19,3,3,'F');
+  doc.setFontSize(11); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+  doc.text('NET TAKE-HOME',15,nY+8); doc.setFontSize(7.5); doc.setFont('helvetica','normal');
+  doc.text(r.month+' · '+(s.bank||'—')+' — '+(s.bankAcc||'—'),15,nY+14);
+  doc.setFontSize(14); doc.setFont('helvetica','bold');
+  doc.text('Rs. '+fmt(n),W-14,nY+12,{align:'right'});
+  doc.setFontSize(6.5); doc.setFont('helvetica','normal'); doc.setTextColor(140,120,100);
+  doc.text('Computer-generated. No signature required.',W/2,285,{align:'center'});
+  doc.text(`${s.name} · ${s.employeeId||'—'} · PAN: ${s.pan||'—'} · ${new Date().toLocaleDateString('en-IN')}`,W/2,291,{align:'center'});
+  doc.save(`SalarySlip_${(s.name||'Staff').replace(/\s/g,'_')}_${(r.month||'').replace(/\s/g,'_')}.pdf`);
+  showToast('PDF downloaded','ok');
+}
+
+// ─── EXPORTS ──────────────────────────────────────────────────────────
+function exportSalaryCSV() {
+  const mf = document.getElementById('histMonthFilter')?.value||'all';
+  let records = mf==='all' ? SALARY_RECORDS : SALARY_RECORDS.filter(r=>r.month===mf);
+  let csv = 'Staff Name,Designation,Month,Gross,Basic,PF Emp,PF Empr,ESI Emp,ESI Empr,TDS,Advance,LWP,Other,Net Pay,Status\n';
+  records.forEach(r => {
+    const basic=Math.round(Number(r.gross)*0.6), n=netPay(r);
+    csv += `"${r.staffName}","${r.designation}","${r.month}",${r.gross},${basic},${r.pf},${r.pfEmp||0},${r.esi},${r.esiEmp||0},${r.tds},${r.adv},${r.lwp},${r.other||0},${n},"${r.status}"\n`;
+  });
+  downloadFile('SalaryRecords_'+new Date().toLocaleDateString('en-IN').replace(/\//g,'-')+'.csv','text/csv',csv);
+  showToast('CSV exported: '+records.length+' records','ok');
+}
+
+function exportStaffCSV() {
+  let csv = 'Employee ID,Name,Designation,Department,Email,Phone,Join Date,Basic,Bank,Account No,IFSC,PF No,ESI No,UAN,PAN,Status\n';
+  STAFF_LIST.forEach(s => {
+    csv += `"${s.employeeId||''}","${s.name}","${s.designation}","${s.department}","${s.email||''}","${s.phone||''}","${s.joinDate||''}",${s.basic},"${s.bank||''}","${s.bankAcc||''}","${s.ifsc||''}","${s.pfNo||''}","${s.esiNo||''}","${s.uan||''}","${s.pan||''}","${s.status}"\n`;
+  });
+  downloadFile('StaffList_'+new Date().toLocaleDateString('en-IN').replace(/\//g,'-')+'.csv','text/csv',csv);
+  showToast('Staff CSV exported: '+STAFF_LIST.length+' records','ok');
+}
+
+function pushPayrollToBank() {
+  const pendingRecords = SALARY_RECORDS.filter(r=>r.status==='pending');
+  if (!pendingRecords.length) { showToast('No pending salary records to push','err'); return; }
+  let bankFile = 'UTR_BATCH,NEFT_FILE,'+SETTINGS.restaurantName+'\nBeneficiary Name,Account No,IFSC,Amount,Remarks\n';
+  pendingRecords.forEach(r => {
+    const s = STAFF_LIST.find(x=>x.id===r.staffId);
+    const n = netPay(r);
+    bankFile += `"${r.staffName}","${s?.bankAcc||'—'}","${s?.ifsc||'—'}",${n},"Salary ${r.month}"\n`;
+  });
+  downloadFile('NEFT_Payroll_'+new Date().toLocaleDateString('en-IN').replace(/\//g,'-')+'.csv','text/csv',bankFile);
+  showToast('NEFT batch file generated — '+pendingRecords.length+' transfers','ok');
+}
+
+function exportReport() {
+  const month = document.getElementById('ovMonthSel').value;
+  const recs = SALARY_RECORDS.filter(r=>r.month===month);
+  const totalGross = recs.reduce((s,r)=>s+Number(r.gross),0);
+  const totalNet = recs.reduce((s,r)=>s+netPay(r),0);
+  const totalPF = recs.reduce((s,r)=>s+Number(r.pf)+Number(r.pfEmp),0);
+  const totalESI = recs.reduce((s,r)=>s+Number(r.esi)+(Number(r.esiEmp||0)),0);
+  const report = `${(SETTINGS.restaurantName||'Fusion Angul').toUpperCase()} — PAYROLL SUMMARY\nMonth: ${month}\nGenerated: ${new Date().toLocaleDateString('en-IN')}\n\nTotal Staff: ${STAFF_LIST.length}\nActive Staff: ${STAFF_LIST.filter(s=>s.status==='active').length}\nTotal Gross Payroll: ₹${fmt(totalGross)}\nTotal PF: ₹${fmt(totalPF)}\nTotal ESI: ₹${fmt(totalESI)}\nTotal Net Disbursed: ₹${fmt(totalNet)}\nPending Records: ${recs.filter(r=>r.status==='pending').length}\nPaid Records: ${recs.filter(r=>r.status==='paid').length}\n\n--- RECORDS ---\n${recs.map(r=>`${r.staffName}|${r.month}|Gross:₹${fmt(r.gross)}|Net:₹${fmt(netPay(r))}|${r.status}`).join('\n')}`;
+  downloadFile('PayrollReport_'+(month||'').replace(' ','_')+'.txt','text/plain',report);
+  showToast('Report exported','ok');
+}
+
+function exportAllDataJSON() {
+  const data = {
+    exportedAt: new Date().toISOString(),
+    staff: STAFF_LIST, salary: SALARY_RECORDS,
+    archivedStaff: ARCHIVED_STAFF, archivedSalary: ARCHIVED_SALARY,
+    approvals: PENDING_APPROVALS, attendance: ATTENDANCE,
+    loans: LOANS, leaves: LEAVES,
+    settings: { ...SETTINGS, adminPassword:'[REDACTED]' }
+  };
+  downloadFile('FusionAngul_Backup_'+new Date().toISOString().split('T')[0]+'.json','application/json',JSON.stringify(data,null,2));
+  showToast('Full data export downloaded','ok');
+}
+
+function importDataJSON() { document.getElementById('importFileInput').click(); }
+
+function handleImportFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      openConfirm('Import Data','This will merge imported data. Existing records kept.','info', () => {
+        if (data.staff) { STAFF_LIST = data.staff; LS.set('staff',STAFF_LIST); }
+        if (data.salary) { SALARY_RECORDS = data.salary; LS.set('salary',SALARY_RECORDS); }
+        if (data.archivedStaff) { ARCHIVED_STAFF = data.archivedStaff; LS.set('archivedStaff',ARCHIVED_STAFF); }
+        if (data.archivedSalary) { ARCHIVED_SALARY = data.archivedSalary; LS.set('archivedSalary',ARCHIVED_SALARY); }
+        if (data.loans) { LOANS = data.loans; LS.set('loans',LOANS); }
+        if (data.leaves) { LEAVES = data.leaves; LS.set('leaves',LEAVES); }
+        initOverview(); renderStaffTable(); renderSalaryHistory(); renderOvTable();
+        renderPendingApprovals(); populateSalaryStaffDropdown(); renderLoans(); renderLeaveRequests();
+        renderArchiveTable(); renderArchivePayments(); updateArchiveStats();
+        showToast('Data imported successfully','ok');
+      });
+    } catch { showToast('Invalid JSON file','err'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ─── SETTINGS ─────────────────────────────────────────────────────────
+function loadSettingsUI() {
+  document.getElementById('s-rname').value = SETTINGS.restaurantName||'';
+  document.getElementById('s-rloc').value = SETTINGS.location||'';
+  document.getElementById('s-aemail').value = SETTINGS.adminEmail||'';
+  document.getElementById('s-aname').value = SETTINGS.adminName||'';
+  document.getElementById('s-phone').value = SETTINGS.phone||'';
+  document.getElementById('adminName').textContent = SETTINGS.adminName||'Admin';
+  document.getElementById('adminAv').textContent = (SETTINGS.adminName||'A')[0].toUpperCase();
+  document.getElementById('sidebarRestName').textContent = SETTINGS.restaurantName||'Fusion Angul';
+
+  // DB config
+  const dbConf = LS.getObj('db_config',{});
+  if (document.getElementById('db-host')) {
+    document.getElementById('db-host').value = dbConf.host||'localhost';
+    document.getElementById('db-name').value = dbConf.dbname||'fusion_angul_db';
+    document.getElementById('db-user').value = dbConf.user||'root';
+    document.getElementById('db-api').value = dbConf.api||'api.php';
+  }
+}
+
+function saveSettings() {
+  SETTINGS.restaurantName = document.getElementById('s-rname').value.trim()||SETTINGS.restaurantName;
+  SETTINGS.location = document.getElementById('s-rloc').value.trim()||SETTINGS.location;
+  SETTINGS.adminEmail = document.getElementById('s-aemail').value.trim()||SETTINGS.adminEmail;
+  SETTINGS.adminName = document.getElementById('s-aname').value.trim()||SETTINGS.adminName;
+  SETTINGS.phone = document.getElementById('s-phone').value.trim()||'';
+  LS.set('settings', SETTINGS);
+  document.getElementById('adminName').textContent = SETTINGS.adminName;
+  document.getElementById('adminAv').textContent = SETTINGS.adminName[0].toUpperCase();
+  document.getElementById('sidebarRestName').textContent = SETTINGS.restaurantName;
+  showToast('✓ Settings saved','ok');
+}
+
+function saveDbConfig() {
+  const conf = {
+    host: document.getElementById('db-host').value.trim(),
+    dbname: document.getElementById('db-name').value.trim(),
+    user: document.getElementById('db-user').value.trim(),
+    api: document.getElementById('db-api').value.trim()
+  };
+  LS.set('db_config', conf);
+  CFG.API = conf.api || 'api.php';
+  showToast('DB config saved — reconnecting…','info');
+  checkDbConnection();
+}
+
+async function testDbConnection() {
+  const resultEl = document.getElementById('dbTestResult');
+  resultEl.innerHTML = '<span style="color:var(--tm)">Testing connection…</span>';
+  const res = await apiCall('ping');
+  if (res.success) {
+    resultEl.innerHTML = '<span style="color:var(--green2)">✓ Connected to MySQL database successfully!</span>';
+  } else {
+    resultEl.innerHTML = `<span style="color:var(--red2)">✗ Connection failed: ${res.error||'Cannot reach API'}</span><br><span style="font-size:.68rem;color:var(--td)">Make sure api.php is deployed on your server and DB credentials are correct in api.php.</span>`;
+  }
+}
+
+function changeAdminPassword() {
+  const cur = document.getElementById('s-cpwd').value;
+  const np = document.getElementById('s-npwd').value;
+  const cnp = document.getElementById('s-cnpwd').value;
+  if (cur !== SETTINGS.adminPassword) { showToast('Current password is incorrect','err'); return; }
+  if (np.length < 6) { showToast('New password must be at least 6 characters','err'); return; }
+  if (np !== cnp) { showToast('Passwords do not match','err'); return; }
+  SETTINGS.adminPassword = np;
+  LS.set('settings', SETTINGS);
+  document.getElementById('s-cpwd').value = '';
+  document.getElementById('s-npwd').value = '';
+  document.getElementById('s-cnpwd').value = '';
+  showToast('✓ Password updated','ok');
+}
+
+function updateStorageInfo() {
+  const keys = ['fa_staff','fa_salary','fa_approvals','fa_attendance','fa_settings','fa_loans','fa_leaves','fa_archivedStaff','fa_archivedSalary'];
+  let totalSize = 0;
+  const labels = {
+    fa_staff:'Staff',fa_salary:'Salary Records',fa_approvals:'Approvals',
+    fa_attendance:'Attendance',fa_settings:'Settings',fa_loans:'Loans',
+    fa_leaves:'Leaves',fa_archivedStaff:'Archived Staff',fa_archivedSalary:'Archive Salaries'
+  };
+  const info = keys.map(k => {
+    const val = localStorage.getItem(k)||'';
+    const size = Math.round((val.length/1024)*100)/100;
+    totalSize += size;
+    return `<div style="display:flex;justify-content:space-between;font-size:.76rem;padding:5px 0;border-bottom:1px solid var(--border)">
+      <span style="color:var(--tm)">${labels[k]||k}</span>
+      <span class="mono" style="color:var(--gold2)">${size} KB</span>
+    </div>`;
+  }).join('');
+  const el = document.getElementById('storageInfo');
+  if (el) el.innerHTML = info+`<div style="display:flex;justify-content:space-between;font-size:.8rem;padding:9px 0;font-weight:700">
+    <span>Total Cache</span><span class="mono" style="color:var(--gold2)">${totalSize.toFixed(2)} KB</span>
+  </div>
+  <div style="font-size:.68rem;color:var(--td);margin-top:4px">Primary storage: MySQL database. Cache used when offline.</div>`;
+}
+
+function confirmResetAll() {
+  openConfirm('Reset All Data','This will permanently delete ALL data from this device cache. Database data remains intact.','err',()=>{
+    ['fa_staff','fa_salary','fa_approvals','fa_attendance','fa_loans','fa_leaves','fa_archivedStaff','fa_archivedSalary'].forEach(k=>localStorage.removeItem(k));
+    STAFF_LIST=[]; SALARY_RECORDS=[]; PENDING_APPROVALS=[]; LOANS=[]; LEAVES=[]; ARCHIVED_STAFF=[]; ARCHIVED_SALARY=[];
+    Object.keys(ATTENDANCE).forEach(k=>delete ATTENDANCE[k]);
+    initOverview(); renderStaffTable(); renderSalaryHistory(); renderOvTable(); renderPendingApprovals();
+    populateSalaryStaffDropdown(); updateStorageInfo();
+    showToast('Cache cleared — reload data from DB','ok');
+  });
+}
+
+// ─── DOCUMENT MODULE ──────────────────────────────────────────────────
+function openUploadDoc() {
+  showToast('Document upload — requires server-side file storage','info');
+}
+
+// ─── PAGE NAVIGATION ──────────────────────────────────────────────────
+function showPage(name, btn) {
+  document.querySelectorAll('.pg').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('pg-'+name)?.classList.add('active');
+  if (btn) btn.classList.add('active');
+  // Re-render on navigate
+  if (name==='reports') renderReports();
+  if (name==='settings') { loadSettingsUI(); updateStorageInfo(); }
+  if (name==='archive') { renderArchiveTable(); renderArchivePayments(); updateArchiveStats(); }
+  if (name==='performance') renderPerformance();
+  if (name==='leave') renderLeaveRequests();
+  if (name==='loans') renderLoans();
+}
+
+// ─── SIGN OUT ─────────────────────────────────────────────────────────
+function confirmSignOut() {
+  openConfirm('Sign Out','Are you sure you want to sign out?','info',()=>{
+    sessionStorage.removeItem(CFG.sessionKey);
+    window.location.href='index.html';
+  });
+}
+
+// ─── CONFIRM DIALOG ───────────────────────────────────────────────────
+let confirmCallback = null;
+function openConfirm(title, msg, type, callback) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  const icon = document.getElementById('confirmIcon');
+  const okBtn = document.getElementById('confirmOkBtn');
+  const colors = { err:'rgba(192,57,43,.15)', ok:'rgba(39,174,96,.12)', info:'rgba(41,128,185,.12)' };
+  const strokes = { err:'var(--red2)', ok:'var(--green2)', info:'var(--blue2)' };
+  const btnCls = { err:'btn-red', ok:'btn-green', info:'btn-blue' };
+  icon.style.background = colors[type]; icon.style.color = strokes[type];
+  document.getElementById('confirmIconSvg').innerHTML = type==='err'
+    ? '<path d="M2 2l12 12M14 2 2 14"/>'
+    : type==='ok' ? '<path d="M2 8l4 4 8-8"/>'
+    : '<circle cx="8" cy="8" r="7"/><path d="M8 5v3M8 11v.5"/>';
+  okBtn.className = 'btn '+btnCls[type];
+  okBtn.textContent = type==='err'?'Confirm':'OK';
+  confirmCallback = callback;
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+  confirmCallback = null;
+}
+
+document.getElementById('confirmOkBtn').addEventListener('click',()=>{
+  if (confirmCallback) { confirmCallback(); confirmCallback=null; }
+  closeConfirm();
+});
+
+// ─── UTILS ────────────────────────────────────────────────────────────
+function fmt(n) { return Number(n||0).toLocaleString('en-IN'); }
+function gv(id) { return document.getElementById(id)?.value?.trim()||''; }
+function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+function delay(ms) { return new Promise(r=>setTimeout(r,ms)); }
+
+function showToast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  document.getElementById('t-msg').textContent = msg;
+  document.getElementById('t-icon').innerHTML = type==='ok'
+    ? '<path d="M2 8l4 4 8-8"/>'
+    : type==='info' ? '<circle cx="8" cy="8" r="7"/><path d="M8 5v3M8 11v.5"/>'
+    : '<path d="M2 2l12 12M14 2 2 14"/>';
+  t.className = 'toast '+type;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3600);
+}
+
+function downloadFile(name, type, content) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content],{type}));
+  a.download = name; a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// Click-outside to close modals
+['slipModal','addStaffModal','staffDetailModal','addLoanModal','addLeaveModal','archiveDetailModal'].forEach(id => {
+  document.getElementById(id)?.addEventListener('click', function(e) {
+    if (e.target === this) closeModal(id);
+  });
+});
+document.getElementById('confirmOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeConfirm();
+});
+</script>
+</body>
+</html>
+<!-- ═══════════════ PHP API REFERENCE COMMENT ═══════════════
+BACKEND: Create api.php on your server with the following MySQL structure:
+
+<?php
+// api.php — MySQL Backend for Fusion Angul Admin
+
+header('Content-Type: application/json');
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: POST');
+header('Access-Control-Allow-Headers: Content-Type');
+
+// ── DATABASE CONFIG ──────────────────────────────────────────────
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'fusion_angul_db');
+define('DB_USER', 'your_username');
+define('DB_PASS', 'your_password');
+
+function getDB() {
+    static $pdo;
+    if (!$pdo) {
+        $pdo = new PDO(
+            'mysql:host='.DB_HOST.';dbname='.DB_NAME.';charset=utf8mb4',
+            DB_USER, DB_PASS,
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+        );
+    }
+    return $pdo;
+}
+
+$input = json_decode(file_get_contents('php://input'), true);
+$action = $input['action'] ?? '';
+
+// ── TABLE SETUP SQL ──────────────────────────────────────────────
+// Run this SQL once to set up your database:
+//
+// CREATE DATABASE fusion_angul_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+// USE fusion_angul_db;
+//
+// CREATE TABLE staff (
+//   id INT AUTO_INCREMENT PRIMARY KEY,
+//   employeeId VARCHAR(30), name VARCHAR(100) NOT NULL,
+//   designation VARCHAR(80), department VARCHAR(50),
+//   email VARCHAR(120) UNIQUE, phone VARCHAR(20),
+//   joinDate DATE, exitDate DATE, exitReason VARCHAR(200),
+//   basic INT DEFAULT 15000, bank VARCHAR(80), bankAcc VARCHAR(30),
+//   ifsc VARCHAR(15), pfNo VARCHAR(40), esiNo VARCHAR(40),
+//   uan VARCHAR(20), pan VARCHAR(12), addr TEXT,
+//   status ENUM('active','inactive','archived') DEFAULT 'active',
+//   createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+// );
+//
+// CREATE TABLE salary_records (
+//   id INT AUTO_INCREMENT PRIMARY KEY,
+//   staffId INT, staffName VARCHAR(100), designation VARCHAR(80),
+//   month VARCHAR(20), gross INT, pf INT, pfEmp INT,
+//   esi INT, esiEmp INT, tds INT, adv INT, other INT,
+//   lwp INT, days INT, tot INT, remarks TEXT,
+//   status ENUM('pending','paid') DEFAULT 'pending',
+//   createdAt DATE,
+//   FOREIGN KEY (staffId) REFERENCES staff(id) ON DELETE CASCADE
+// );
+//
+// CREATE TABLE pending_approvals (
+//   id INT AUTO_INCREMENT PRIMARY KEY,
+//   name VARCHAR(100), email VARCHAR(120),
+//   phone VARCHAR(20), designation VARCHAR(80), department VARCHAR(50),
+//   passwordHash VARCHAR(255),
+//   registeredAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+// );
+//
+// CREATE TABLE attendance (
+//   id INT AUTO_INCREMENT PRIMARY KEY,
+//   staffId INT, date DATE, status ENUM('present','absent','half','holiday'),
+//   UNIQUE KEY uniq_att (staffId, date)
+// );
+//
+// CREATE TABLE loans (
+//   id INT AUTO_INCREMENT PRIMARY KEY,
+//   staffId INT, staffName VARCHAR(100), type VARCHAR(20),
+//   amount INT, balance INT, emi INT, date DATE,
+//   notes TEXT, status ENUM('active','cleared') DEFAULT 'active'
+// );
+//
+// CREATE TABLE leaves (
+//   id INT AUTO_INCREMENT PRIMARY KEY,
+//   staffId INT, staffName VARCHAR(100), designation VARCHAR(80),
+//   type VARCHAR(20), fromDate DATE, toDate DATE,
+//   reason TEXT, status ENUM('pending','approved','rejected') DEFAULT 'pending',
+//   createdAt DATE
+// );
+
+switch ($action) {
+    case 'ping':
+        try { getDB(); echo json_encode(['success'=>true,'message'=>'MySQL connected']); }
+        catch(Exception $e) { echo json_encode(['success'=>false,'error'=>$e->getMessage()]); }
+        break;
+    case 'getStaff':
+        $rows = getDB()->query('SELECT * FROM staff ORDER BY name')->fetchAll();
+        echo json_encode(['success'=>true,'data'=>$rows]);
+        break;
+    case 'saveStaff':
+        $s = $input['staff'];
+        if (!empty($s['id'])) {
+            $stmt = getDB()->prepare('UPDATE staff SET name=?,designation=?,department=?,email=?,phone=?,joinDate=?,exitDate=?,exitReason=?,basic=?,bank=?,bankAcc=?,ifsc=?,pfNo=?,esiNo=?,uan=?,pan=?,addr=?,status=? WHERE id=?');
+            $stmt->execute([$s['name'],$s['designation'],$s['department'],$s['email'],$s['phone'],$s['joinDate']??null,$s['exitDate']
